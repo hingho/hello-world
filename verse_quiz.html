@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>성경 구절 퀴즈</title>
+    <style>
+        :root {
+            --bg-color: #FDF8F0;        /* 따뜻한 아이보리 배경 */
+            --card-bg: #FFFFFF;         /* 깔끔한 흰색 카드 */
+            --primary: #B86B35;         /* 따뜻한 테라코타/브라운 포인트 */
+            --primary-hover: #9A5525;
+            --secondary: #EFE5D8;       /* 부드러운 베이지 보조 버튼 */
+            --secondary-hover: #E2D3C0;
+            --text-main: #2C221E;       /* 눈이 편한 짙은 고동색 글씨 */
+            --text-sub: #6E5D54;
+            --correct-bg: #E6F4EA;      /* 정답 연녹색 배경 */
+            --correct-border: #2E7D32;
+            --wrong-bg: #FCE8E6;        /* 오답 연분홍 배경 */
+            --wrong-border: #C62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+			padding-top: 4px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 16px 28px;
+            box-shadow: 0 10px 30px rgba(92, 64, 40, 0.1);
+            border: 2px solid #F0E4D4;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* 홈 화면 */
+        .home-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: var(--primary);
+            margin-bottom: 16px;
+            word-break: keep-all;
+        }
+
+        .home-desc {
+            font-size: 22px;
+            color: var(--text-sub);
+            margin-bottom: 36px;
+            word-break: keep-all;
+        }
+
+        /* 공통 큰 버튼 */
+        .big-btn {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 26px;
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            margin-bottom: 14px;
+        }
+
+        .big-btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(184, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        /* 퀴즈 화면 */
+        .quiz-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #F3EAE0;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .verse-box {
+            width: 100%;
+            background-color: #FAF3E8;
+            border-radius: 18px;
+            padding: 24px 14px;
+            margin-bottom: 28px;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.6;
+            word-break: keep-all;
+            border: 1px solid #EADBC8;
+            min-height: 160px;
+            display: flex;
+            align-items: left;
+            justify-content: left;
+        }
+
+        .options-grid {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #FFFDF9;
+            color: var(--text-main);
+            border: 3px solid #DFCBB5;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #F7ECE0;
+            border-color: var(--primary);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: #1B5E20;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: #B71C1C;
+        }
+
+        .feedback-area {
+            width: 100%;
+            min-height: 60px;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: keep-all;
+        }
+
+        .feedback-correct {
+            color: var(--correct-border);
+        }
+
+        .feedback-wrong {
+            color: var(--wrong-border);
+        }
+
+        /* 결과 화면 */
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background-color: #FAF3E8;
+            border: 6px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0 28px;
+        }
+
+        .score-number {
+            font-size: 54px;
+            font-weight: bold;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .score-unit {
+            font-size: 22px;
+            color: var(--text-sub);
+            font-weight: bold;
+        }
+
+        .result-detail {
+            font-size: 25px;
+            margin-bottom: 36px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. 홈 화면 -->
+    <div id="home-screen" class="screen active">
+        <div class="home-icon">📖</div>
+        <h1>성경 구절 퀴즈</h1>
+        <p class="home-desc">
+            화면에 나오는 성경 구절을 읽고<br>
+            어느 성경의 몇 장 몇 절인지 맞혀보세요.<br>
+            (한 세트당 20문제)
+        </p>
+        <button class="big-btn btn-primary" onclick="startQuiz()">퀴즈 시작하기</button>
+    </div>
+
+    <!-- 2. 퀴즈 진행 화면 -->
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <span id="progress-text">문제 1 / 20</span>
+            <span id="current-score-text">맞힌 개수: 0개</span>
+        </div>
+
+        <div id="verse-content" class="verse-box">
+            말씀이 여기에 표시됩니다.
+        </div>
+
+        <div id="options-container" class="options-grid">
+            <!-- 보기 버튼 4개 동적 생성 -->
+        </div>
+
+        <div id="feedback-message" class="feedback-area"></div>
+
+        <button id="next-btn" class="big-btn btn-primary" style="display: none;" onclick="nextQuestion()">
+            다음 문제로 넘어가기 ➔
+        </button>
+    </div>
+
+    <!-- 3. 결과 화면 -->
+    <div id="result-screen" class="screen">
+        <h1>퀴즈 완료! 수고하셨습니다</h1>
+        <div class="score-circle">
+            <span id="final-score" class="score-number">100</span>
+            <span class="score-unit">점 (100점 만점)</span>
+        </div>
+        <p id="result-summary" class="result-detail">
+            총 20문제 중 20문제를 맞히셨습니다.
+        </p>
+        <button class="big-btn btn-primary" onclick="startQuiz()">새 세트 시작하기</button>
+        <button class="big-btn btn-secondary" onclick="goHome()">홈 화면으로 돌아가기</button>
+    </div>
+</div>
+
+
+<script>
+    // 500개 성경 구절 데이터를 이곳에 넣으시면 됩니다.
+    const versesTop500 = {"1":{"book_name":"Jn","no_chap":1,"no_verse":14,"cont":"말씀이 사람이 되시어 우리 가운데 사셨다. 우리는 그분의 영광을 보았다. 은총과 진리가 충만하신 아버지의 외아드님으로서 지니신 영광을 보았다."},"2":{"book_name":"Jn","no_chap":1,"no_verse":1,"cont":"한처음에 말씀이 계셨다. 말씀은 하느님과 함께 계셨는데 말씀은 하느님이셨다."},"3":{"book_name":"Jn","no_chap":3,"no_verse":16,"cont":"하느님께서는 세상을 너무나 사랑하신 나머지 외아들을 내주시어, 그를 믿는 사람은 누구나 멸망하지 않고 영원한 생명을 얻게 하셨다."},"4":{"book_name":"Gn","no_chap":1,"no_verse":1,"cont":"한처음에 하느님께서 하늘과 땅을 창조하셨다."},"5":{"book_name":"Gn","no_chap":1,"no_verse":27,"cont":"하느님께서는 이렇게 당신의 모습으로 사람을 창조하셨다. 하느님의 모습으로 사람을 창조하시되 남자와 여자로 그들을 창조하셨다."},"6":{"book_name":"Rom","no_chap":3,"no_verse":23,"cont":"모든 사람이 죄를 지어 하느님의 영광을 잃었습니다."},"7":{"book_name":"Phil","no_chap":2,"no_verse":6,"cont":"그분께서는 하느님의 모습을 지니셨지만 하느님과 같음을 당연한 것으로 여기지 않으시고"},"8":{"book_name":"Eph","no_chap":2,"no_verse":8,"cont":"여러분은 믿음을 통하여 은총으로 구원을 받았습니다. 이는 여러분에게서 나온 것이 아니라 하느님의 선물입니다."},"9":{"book_name":"Mt","no_chap":28,"no_verse":19,"cont":"그러므로 너희는 가서 모든 민족들을 제자로 삼아, 아버지와 아들과 성령의 이름으로 세례를 주고,"},"10":{"book_name":"2Tm","no_chap":3,"no_verse":16,"cont":"성경은 전부 하느님의 영감으로 쓰인 것으로, 가르치고 꾸짖고 바로잡고 의롭게 살도록 교육하는 데에 유익합니다."},"11":{"book_name":"Rom","no_chap":5,"no_verse":12,"cont":"그러므로 한 사람을 통하여 죄가 세상에 들어왔고 죄를 통하여 죽음이 들어왔듯이, 또한 이렇게 모두 죄를 지었으므로 모든 사람에게 죽음이 미치게 되었습니다."},"12":{"book_name":"Jn","no_chap":14,"no_verse":6,"cont":"예수님께서 그에게 말씀하셨다. “나는 길이요 진리요 생명이다. 나를 통하지 않고서는 아무도 아버지께 갈 수 없다."},"13":{"book_name":"Col","no_chap":1,"no_verse":15,"cont":"그분은 보이지 않는 하느님의 모상이시며 모든 피조물의 맏이이십니다."},"14":{"book_name":"Heb","no_chap":1,"no_verse":3,"cont":"아드님은 하느님 영광의 광채이시며 하느님 본질의 모상으로서, 만물을 당신의 강력한 말씀으로 지탱하십니다. 그분께서 죄를 깨끗이 없애신 다음, 하늘 높은 곳에 계신 존엄하신 분의 오른쪽에 앉으셨습니다."},"15":{"book_name":"Rom","no_chap":8,"no_verse":28,"cont":"하느님을 사랑하는 이들, 그분의 계획에 따라 부르심을 받은 이들에게는 모든 것이 함께 작용하여 선을 이룬다는 것을 우리는 압니다."},"16":{"book_name":"Ex","no_chap":3,"no_verse":14,"cont":"하느님께서 모세에게 “나는 있는 나다.” 하고 대답하시고, 이어서 말씀하셨다. “너는 이스라엘 자손들에게 ‘′있는 나′께서 나를 너희에게 보내셨다.’ 하여라.”"},"17":{"book_name":"Dt","no_chap":6,"no_verse":4,"cont":"이스라엘아, 들어라! 주 우리 하느님은 한 분이신 주님이시다."},"18":{"book_name":"Is","no_chap":53,"no_verse":5,"cont":"그러나 그가 찔린 것은 우리의 악행 때문이고 그가 으스러진 것은 우리의 죄악 때문이다. 우리의 평화를 위하여 그가 징벌을 받았고 그의 상처로 우리는 나았다."},"19":{"book_name":"Gn","no_chap":3,"no_verse":15,"cont":"나는 너와 그 여자 사이에, 네 후손과 그 여자의 후손 사이에 적개심을 일으키리니 여자의 후손은 너의 머리에 상처를 입히고 너는 그의 발꿈치에 상처를 입히리라.”"},"20":{"book_name":"1Cor","no_chap":15,"no_verse":3,"cont":"나도 전해 받았고 여러분에게 무엇보다 먼저 전해 준 복음은 이렇습니다. 곧 그리스도께서는 성경 말씀대로 우리의 죄 때문에 돌아가시고"},"21":{"book_name":"Gal","no_chap":2,"no_verse":20,"cont":"이제는 내가 사는 것이 아니라 그리스도께서 내 안에 사시는 것입니다. 내가 지금 육신 안에서 사는 것은, 나를 사랑하시고 나를 위하여 당신 자신을 바치신 하느님의 아드님에 대한 믿음으로 사는 것입니다."},"22":{"book_name":"2Cor","no_chap":5,"no_verse":17,"cont":"그래서 누구든지 그리스도 안에 있으면 그는 새로운 피조물입니다. 옛것은 지나갔습니다. 보십시오, 새것이 되었습니다."},"23":{"book_name":"2Cor","no_chap":5,"no_verse":21,"cont":"하느님께서는 죄를 모르시는 그리스도를 우리를 위하여 죄로 만드시어, 우리가 그리스도 안에서 하느님의 의로움이 되게 하셨습니다."},"24":{"book_name":"Jn","no_chap":10,"no_verse":30,"cont":"아버지와 나는 하나다. ”"},"25":{"book_name":"Jn","no_chap":14,"no_verse":9,"cont":"예수님께서 그에게 말씀하셨다. “필립보야, 내가 이토록 오랫동안 너희와 함께 지냈는데도, 너는 나를 모른다는 말이냐? 나를 본 사람은 곧 아버지를 뵌 것이다. 그런데 너는 어찌하여 ‘저희가 아버지를 뵙게 해 주십시오.’ 하느냐?"},"26":{"book_name":"Mt","no_chap":16,"no_verse":18,"cont":"나 또한 너에게 말한다. 너는 베드로이다. 내가 이 반석 위에 내 교회를 세울 터인즉, 저승의 세력도 그것을 이기지 못할 것이다."},"27":{"book_name":"Rom","no_chap":1,"no_verse":17,"cont":"복음 안에서 하느님의 의로움이 믿음에서 믿음으로 계시됩니다. 이는 성경에 “의로운 이는 믿음으로 살 것이다.”라고 기록된 그대로입니다."},"28":{"book_name":"Gn","no_chap":1,"no_verse":26,"cont":"하느님께서 말씀하셨다. “우리와 비슷하게 우리 모습으로 사람을 만들자. 그래서 그가 바다의 물고기와 하늘의 새와 집짐승과 온갖 들짐승과 땅을 기어다니는 온갖 것을 다스리게 하자.”"},"29":{"book_name":"Rom","no_chap":6,"no_verse":23,"cont":"죄가 주는 품삯은 죽음이지만, 하느님의 은사는 우리 주 그리스도 예수님 안에서 받는 영원한 생명이기 때문입니다."},"30":{"book_name":"1Jn","no_chap":4,"no_verse":8,"cont":"사랑하지 않는 사람은 하느님을 알지 못합니다. 하느님은 사랑이시기 때문입니다."},"31":{"book_name":"Heb","no_chap":11,"no_verse":1,"cont":"믿음은 우리가 바라는 것들의 보증이며 보이지 않는 실체들의 확증입니다."},"32":{"book_name":"Jn","no_chap":20,"no_verse":28,"cont":"토마스가 예수님께 대답하였다. “저의 주님, 저의 하느님!”"},"33":{"book_name":"Phil","no_chap":2,"no_verse":7,"cont":"오히려 당신 자신을 비우시어 종의 모습을 취하시고 사람들과 같이 되셨습니다. 이렇게 여느 사람처럼 나타나"},"34":{"book_name":"Rom","no_chap":5,"no_verse":8,"cont":"그런데 우리가 아직 죄인이었을 때에 그리스도께서 우리를 위하여 돌아가심으로써, 하느님께서는 우리에 대한 당신의 사랑을 증명해 주셨습니다."},"35":{"book_name":"Mt","no_chap":22,"no_verse":37,"cont":"예수님께서 그에게 말씀하셨다. “‘네 마음을 다하고 네 목숨을 다하고 네 정신을 다하여 주 너의 하느님을 사랑해야 한다.’"},"36":{"book_name":"Eph","no_chap":1,"no_verse":4,"cont":"세상 창조 이전에 그리스도 안에서 우리를 선택하시어, 우리가 당신 앞에서 거룩하고 흠 없는 사람이 되게 해 주셨습니다. 사랑으로"},"37":{"book_name":"Gn","no_chap":2,"no_verse":7,"cont":"그때에 주 하느님께서 흙의 먼지로 사람을 빚으시고, 그 코에 생명의 숨을 불어넣으시니, 사람이 생명체가 되었다."},"38":{"book_name":"Jn","no_chap":4,"no_verse":24,"cont":"하느님은 영이시다. 그러므로 그분께 예배를 드리는 이는 영과 진리 안에서 예배를 드려야 한다.”"},"39":{"book_name":"1Tm","no_chap":2,"no_verse":5,"cont":"하느님은 한 분이시고 하느님과 사람 사이의 중개자도 한 분이시니 사람이신 그리스도 예수님이십니다."},"40":{"book_name":"Rom","no_chap":8,"no_verse":29,"cont":"하느님께서는 미리 뽑으신 이들을 당신의 아드님과 같은 모상이 되도록 미리 정하셨습니다. 그리하여 그 아드님께서 많은 형제 가운데 맏이가 되게 하셨습니다."},"41":{"book_name":"Jn","no_chap":17,"no_verse":3,"cont":"영원한 생명이란 홀로 참하느님이신 아버지를 알고 아버지께서 보내신 예수 그리스도를 아는 것입니다."},"42":{"book_name":"Jn","no_chap":6,"no_verse":53,"cont":"예수님께서 그들에게 이르셨다. “내가 진실로 진실로 너희에게 말한다. 너희가 사람의 아들의 살을 먹지 않고 그의 피를 마시지 않으면, 너희는 생명을 얻지 못한다."},"43":{"book_name":"Jn","no_chap":1,"no_verse":12,"cont":"그분께서는 당신을 받아들이는 이들, 당신의 이름을 믿는 모든 이에게 하느님의 자녀가 되는 권한을 주셨다."},"44":{"book_name":"Acts","no_chap":4,"no_verse":12,"cont":"그분 말고는 다른 누구에게도 구원이 없습니다. 사실 사람들에게 주어진 이름 가운데에서 우리가 구원받는 데에 필요한 이름은 하늘 아래 이 이름밖에 없습니다. ”"},"45":{"book_name":"Rom","no_chap":10,"no_verse":9,"cont":"그대가 예수님은 주님이시라고 입으로 고백하고 하느님께서 예수님을 죽은 이들 가운데에서 일으키셨다고 마음으로 믿으면 구원을 받을 것입니다."},"46":{"book_name":"Mt","no_chap":26,"no_verse":26,"cont":"그들이 음식을 먹고 있을 때에 예수님께서 빵을 들고 찬미를 드리신 다음, 그것을 떼어 제자들에게 주시며 말씀하셨다. “받아 먹어라. 이는 내 몸이다.”"},"47":{"book_name":"Heb","no_chap":4,"no_verse":15,"cont":"우리에게는 우리의 연약함을 동정하지 못하는 대사제가 아니라, 모든 면에서 우리와 똑같이 유혹을 받으신, 그러나 죄는 짓지 않으신 대사제가 계십니다."},"48":{"book_name":"1Jn","no_chap":4,"no_verse":16,"cont":"하느님께서 우리에게 베푸시는 사랑을 우리는 알게 되었고 또 믿게 되었습니다. 하느님은 사랑이십니다. 사랑 안에 머무르는 사람은 하느님 안에 머무르고 하느님께서도 그 사람 안에 머무르십니다."},"49":{"book_name":"Rom","no_chap":3,"no_verse":24,"cont":"그러나 그리스도 예수님 안에서 이루어진 속량을 통하여 그분의 은총으로 거저 의롭게 됩니다."},"50":{"book_name":"Gal","no_chap":3,"no_verse":28,"cont":"그래서 유다인도 그리스인도 없고, 종도 자유인도 없으며, 남자도 여자도 없습니다. 여러분은 모두 그리스도 예수님 안에서 하나입니다."},"51":{"book_name":"Jn","no_chap":8,"no_verse":58,"cont":"예수님께서 그들에게 이르셨다. “내가 진실로 진실로 너희에게 말한다. 나는 아브라함이 태어나기 전부터 있었다. ”"},"52":{"book_name":"Jn","no_chap":3,"no_verse":5,"cont":"예수님께서 대답하셨다. “내가 진실로 진실로 너에게 말한다. 누구든지 물과 성령으로 태어나지 않으면, 하느님 나라에 들어갈 수 없다."},"53":{"book_name":"Col","no_chap":1,"no_verse":16,"cont":"만물이 그분 안에서 창조되었기 때문입니다. 하늘에 있는 것이든 땅에 있는 것이든 보이는 것이든 보이지 않는 것이든 왕권이든 주권이든 권세든 권력이든 만물이 그분을 통하여 또 그분을 향하여 창조되었습니다."},"54":{"book_name":"Col","no_chap":1,"no_verse":17,"cont":"그분께서는 만물에 앞서 계시고 만물은 그분 안에서 존속합니다."},"55":{"book_name":"Rom","no_chap":8,"no_verse":15,"cont":"여러분은 사람을 다시 두려움에 빠뜨리는 종살이의 영을 받은 것이 아니라, 여러분을 자녀로 삼도록 해 주시는 영을 받았습니다. 이 성령의 힘으로 우리가 “아빠! 아버지!” 하고 외치는 것입니다."},"56":{"book_name":"Rom","no_chap":8,"no_verse":1,"cont":"그러므로 이제 그리스도 예수님 안에 있는 이들은 단죄를 받을 일이 없습니다."},"57":{"book_name":"Jn","no_chap":14,"no_verse":26,"cont":"보호자, 곧 아버지께서 내 이름으로 보내실 성령께서 너희에게 모든 것을 가르치시고 내가 너희에게 말한 모든 것을 기억하게 해 주실 것이다."},"58":{"book_name":"Jn","no_chap":15,"no_verse":5,"cont":"나는 포도나무요 너희는 가지다. 내 안에 머무르고 나도 그 안에 머무르는 사람은 많은 열매를 맺는다. 너희는 나 없이 아무것도 하지 못한다."},"59":{"book_name":"1Cor","no_chap":15,"no_verse":22,"cont":"아담 안에서 모든 사람이 죽는 것과 같이 그리스도 안에서 모든 사람이 살아날 것입니다."},"60":{"book_name":"Rom","no_chap":5,"no_verse":19,"cont":"한 사람의 불순종으로 많은 이가 죄인이 되었듯이, 한 사람의 순종으로 많은 이가 의로운 사람이 될 것입니다."},"61":{"book_name":"Phil","no_chap":2,"no_verse":8,"cont":"당신 자신을 낮추시어 죽음에 이르기까지, 십자가 죽음에 이르기까지 순종하셨습니다."},"62":{"book_name":"Phil","no_chap":2,"no_verse":9,"cont":"그러므로 하느님께서도 그분을 드높이 올리시고 모든 이름 위에 뛰어난 이름을 그분께 주셨습니다."},"63":{"book_name":"Phil","no_chap":2,"no_verse":10,"cont":"그리하여 예수님의 이름 앞에 하늘과 땅 위와 땅 아래에 있는 자들이 다 무릎을 꿇고"},"64":{"book_name":"Phil","no_chap":2,"no_verse":11,"cont":"예수 그리스도는 주님이시라고 모두 고백하며 하느님 아버지께 영광을 드리게 하셨습니다."},"65":{"book_name":"Phil","no_chap":2,"no_verse":5,"cont":"그리스도 예수님께서 지니셨던 바로 그 마음을 여러분 안에 간직하십시오."},"66":{"book_name":"Heb","no_chap":1,"no_verse":1,"cont":"하느님께서 예전에는 예언자들을 통하여 여러 번에 걸쳐 여러 가지 방식으로 조상들에게 말씀하셨지만,"},"67":{"book_name":"Heb","no_chap":1,"no_verse":2,"cont":"이 마지막 때에는 아드님을 통하여 우리에게 말씀하셨습니다. 하느님께서는 아드님을 만물의 상속자로 삼으셨을 뿐만 아니라, 그분을 통하여 온 세상을 만들기까지 하셨습니다."},"68":{"book_name":"Jn","no_chap":1,"no_verse":18,"cont":"아무도 하느님을 본 적이 없다. 아버지와 가장 가까우신 외아드님 하느님이신 그분께서 알려 주셨다."},"69":{"book_name":"Jn","no_chap":1,"no_verse":3,"cont":"모든 것이 그분을 통하여 생겨났고 그분 없이 생겨난 것은 하나도 없다."},"70":{"book_name":"Gn","no_chap":2,"no_verse":24,"cont":"그러므로 남자는 아버지와 어머니를 떠나 아내와 결합하여, 둘이 한 몸이 된다."},"71":{"book_name":"Jn","no_chap":6,"no_verse":54,"cont":"그러나 내 살을 먹고 내 피를 마시는 사람은 영원한 생명을 얻고, 나도 마지막 날에 그를 다시 살릴 것이다."},"72":{"book_name":"Mt","no_chap":28,"no_verse":20,"cont":"내가 너희에게 명령한 모든 것을 가르쳐 지키게 하여라. 보라, 내가 세상 끝 날까지 언제나 너희와 함께 있겠다. ”"},"73":{"book_name":"Mt","no_chap":28,"no_verse":18,"cont":"예수님께서는 그들에게 다가가 이르셨다. “나는 하늘과 땅의 모든 권한을 받았다."},"74":{"book_name":"Mt","no_chap":16,"no_verse":19,"cont":"또 나는 너에게 하늘 나라의 열쇠를 주겠다. 그러니 네가 무엇이든지 땅에서 매면 하늘에서도 매일 것이고, 네가 무엇이든지 땅에서 풀면 하늘에서도 풀릴 것이다. ”"},"75":{"book_name":"Mt","no_chap":16,"no_verse":16,"cont":"시몬 베드로가 “스승님은 살아 계신 하느님의 아드님 그리스도이십니다.” 하고 대답하였다."},"76":{"book_name":"Rom","no_chap":3,"no_verse":28,"cont":"사실 사람은 율법에 따른 행위와 상관없이 믿음으로 의롭게 된다고 우리는 확신합니다."},"77":{"book_name":"Rom","no_chap":3,"no_verse":25,"cont":"하느님께서는 예수님을 속죄의 제물로 내세우셨습니다. 예수님의 피로 이루어진 속죄는 믿음으로 얻어집니다. 사람들이 이전에 지은 죄들을 용서하시어 당신의 의로움을 보여 주시려고 그리하신 것입니다."},"78":{"book_name":"Gn","no_chap":1,"no_verse":2,"cont":"땅은 아직 꼴을 갖추지 못하고 비어 있었는데, 어둠이 심연을 덮고 하느님의 영이 그 물 위를 감돌고 있었다."},"79":{"book_name":"Gn","no_chap":3,"no_verse":5,"cont":"너희가 그것을 먹는 날, 너희 눈이 열려 하느님처럼 되어서 선과 악을 알게 될 줄을 하느님께서 아시고 그렇게 말씀하신 것이다.”"},"80":{"book_name":"1Cor","no_chap":12,"no_verse":13,"cont":"우리는 유다인이든 그리스인이든 종이든 자유인이든 모두 한 성령 안에서 세례를 받아 한 몸이 되었습니다. 또 모두 한 성령을 받아 마셨습니다."},"81":{"book_name":"1Cor","no_chap":12,"no_verse":27,"cont":"여러분은 그리스도의 몸이고 한 사람 한 사람이 그 지체입니다."},"82":{"book_name":"Mt","no_chap":26,"no_verse":28,"cont":"이는 죄를 용서해 주려고 많은 사람을 위하여 흘리는 내 계약의 피다."},"83":{"book_name":"1Cor","no_chap":11,"no_verse":24,"cont":"감사를 드리신 다음, 그것을 떼어 주시며 말씀하셨습니다. “이는 너희를 위한 내 몸이다. 너희는 나를 기억하여 이를 행하여라.”"},"84":{"book_name":"1Cor","no_chap":11,"no_verse":25,"cont":"또 만찬을 드신 뒤에 같은 모양으로 잔을 들어 말씀하셨습니다. “이 잔은 내 피로 맺는 새 계약이다. 너희는 이 잔을 마실 때마다 나를 기억하여 이를 행하여라.”"},"85":{"book_name":"Jn","no_chap":6,"no_verse":56,"cont":"내 살을 먹고 내 피를 마시는 사람은 내 안에 머무르고, 나도 그 사람 안에 머무른다."},"86":{"book_name":"Jn","no_chap":6,"no_verse":51,"cont":"나는 하늘에서 내려온 살아 있는 빵이다. 누구든지 이 빵을 먹으면 영원히 살 것이다. 내가 줄 빵은 세상에 생명을 주는 나의 살이다. ”"},"87":{"book_name":"Is","no_chap":7,"no_verse":14,"cont":"그러므로 주님께서 몸소 여러분에게 표징을 주실 것입니다. 보십시오, 젊은 여인이 잉태하여 아들을 낳고 그 이름을 임마누엘이라 할 것입니다."},"88":{"book_name":"Is","no_chap":9,"no_verse":5,"cont":"우리에게 한 아기가 태어났고 우리에게 한 아들이 주어졌습니다. 왕권이 그의 어깨에 놓이고 그의 이름은 놀라운 경륜가, 용맹한 하느님, 영원한 아버지 평화의 군왕이라 불리리이다."},"89":{"book_name":"Is","no_chap":53,"no_verse":4,"cont":"그렇지만 그는 우리의 병고를 메고 갔으며 우리의 고통을 짊어졌다. 그런데 우리는 그를 벌받은 자, 하느님께 매 맞은 자, 천대받은 자로 여겼다."},"90":{"book_name":"Is","no_chap":53,"no_verse":6,"cont":"우리는 모두 양 떼처럼 길을 잃고 저마다 제 길을 따라갔지만 주님께서는 우리 모두의 죄악이 그에게 떨어지게 하셨다."},"91":{"book_name":"Ps","no_chap":51,"no_verse":7,"cont":"정녕 저는 죄 중에 태어났고 허물 중에 제 어머니가 저를 배었습니다."},"92":{"book_name":"Ps","no_chap":110,"no_verse":1,"cont":"(109) [다윗. 시편]주님께서 내 주군께 하신 말씀. “내 오른쪽에 앉아라,내가 너의 원수들을네 발판으로 삼을 때까지.”"},"93":{"book_name":"Ps","no_chap":22,"no_verse":2,"cont":"저의 하느님, 저의 하느님, 어찌하여 저를 버리셨습니까? 소리쳐 부르건만 구원은 멀리 있습니다."},"94":{"book_name":"Ps","no_chap":8,"no_verse":5,"cont":"인간이 무엇이기에 이토록 기억해 주십니까? 사람이 무엇이기에 이토록 돌보아 주십니까?"},"95":{"book_name":"Ps","no_chap":2,"no_verse":7,"cont":"주님의 결정을 나는 선포하리라.나에게 말씀하셨다. “너는 내 아들.내가 오늘 너를 낳았노라."},"96":{"book_name":"Gn","no_chap":1,"no_verse":28,"cont":"하느님께서 그들에게 복을 내리며 말씀하셨다. “자식을 많이 낳고 번성하여 땅을 가득 채우고 지배하여라. 그리고 바다의 물고기와 하늘의 새와 땅을 기어다니는 온갖 생물을 다스려라.”"},"97":{"book_name":"Gn","no_chap":2,"no_verse":17,"cont":"그러나 선과 악을 알게 하는 나무에서는 따 먹으면 안 된다. 그 열매를 따 먹는 날, 너는 반드시 죽을 것이다.”"},"98":{"book_name":"Gn","no_chap":15,"no_verse":6,"cont":"아브람이 주님을 믿으니, 주님께서 그 믿음을 의로움으로 인정해 주셨다."},"99":{"book_name":"Gn","no_chap":12,"no_verse":3,"cont":"너에게 축복하는 이들에게는 내가 복을 내리고, 너를 저주하는 자에게는 내가 저주를 내리겠다. 세상의 모든 종족들이 너를 통하여 복을 받을 것이다.”"},"100":{"book_name":"Ps","no_chap":23,"no_verse":1,"cont":"(22) [시편. 다윗] 주님은 나의 목자, 나는 아쉬울 것 없어라."},"101":{"book_name":"Ex","no_chap":20,"no_verse":3,"cont":"너에게는 나 말고 다른 신이 있어서는 안 된다."},"102":{"book_name":"Ex","no_chap":3,"no_verse":6,"cont":"그분께서 다시 말씀하셨다. “나는 네 아버지의 하느님, 곧 아브라함의 하느님, 이사악의 하느님, 야곱의 하느님이다.” 그러자 모세는 하느님을 뵙기가 두려워 얼굴을 가렸다."},"103":{"book_name":"Dt","no_chap":6,"no_verse":5,"cont":"너희는 마음을 다하고 목숨을 다하고 힘을 다하여 주 너희 하느님을 사랑해야 한다."},"104":{"book_name":"Rom","no_chap":3,"no_verse":22,"cont":"예수 그리스도에 대한 믿음을 통하여 오는 하느님의 의로움은 믿는 모든 이를 위한 것입니다. 거기에는 아무 차별도 없습니다."},"105":{"book_name":"Rom","no_chap":5,"no_verse":18,"cont":"그러므로 한 사람의 범죄로 모든 사람이 유죄 판결을 받았듯이, 한 사람의 의로운 행위로 모든 사람이 의롭게 되어 생명을 받습니다."},"106":{"book_name":"Rom","no_chap":6,"no_verse":3,"cont":"그리스도 예수님과 하나 되는 세례를 받은 우리가 모두 그분의 죽음과 하나 되는 세례를 받았다는 사실을 여러분은 모릅니까?"},"107":{"book_name":"Rom","no_chap":6,"no_verse":4,"cont":"과연 우리는 그분의 죽음과 하나 되는 세례를 통하여 그분과 함께 묻혔습니다. 그리하여 그리스도께서 아버지의 영광을 통하여 죽은 이들 가운데에서 되살아나신 것처럼, 우리도 새로운 삶을 살아가게 되었습니다."},"108":{"book_name":"Rom","no_chap":5,"no_verse":1,"cont":"그러므로 믿음으로 의롭게 된 우리는 우리 주 예수 그리스도를 통하여 하느님과 더불어 평화를 누립니다."},"109":{"book_name":"Rom","no_chap":1,"no_verse":20,"cont":"세상이 창조된 때부터, 하느님의 보이지 않는 본성 곧 그분의 영원한 힘과 신성을 조물을 통하여 알아보고 깨달을 수 있게 되었습니다. 따라서 그들은 변명할 수가 없습니다."},"110":{"book_name":"Rom","no_chap":4,"no_verse":3,"cont":"성경은 무엇이라고 말합니까? “아브라함이 하느님을 믿으니, 하느님께서 믿음을 의로움으로 인정해 주셨다.” 하였습니다."},"111":{"book_name":"Rom","no_chap":8,"no_verse":16,"cont":"그리고 이 성령께서 몸소, 우리가 하느님의 자녀임을 우리의 영에게 증언해 주십니다."},"112":{"book_name":"Rom","no_chap":8,"no_verse":17,"cont":"자녀이면 상속자이기도 합니다. 우리는 하느님의 상속자입니다. 그리스도와 더불어 공동 상속자인 것입니다. 다만 그리스도와 함께 영광을 누리려면 그분과 함께 고난을 받아야 합니다."},"113":{"book_name":"Rom","no_chap":3,"no_verse":20,"cont":"어떠한 인간도 율법에 따른 행위로 하느님 앞에서 의롭게 되지 못하기 때문입니다. 율법을 통해서는 죄를 알게 될 따름입니다."},"114":{"book_name":"Rom","no_chap":4,"no_verse":25,"cont":"이 예수님께서는 우리의 잘못 때문에 죽음에 넘겨지셨지만, 우리를 의롭게 하시려고 되살아나셨습니다."},"115":{"book_name":"Rom","no_chap":8,"no_verse":14,"cont":"하느님의 영의 인도를 받는 이들은 모두 하느님의 자녀입니다."},"116":{"book_name":"Jn","no_chap":15,"no_verse":26,"cont":"내가 아버지에게서 너희에게로 보낼 보호자, 곧 아버지에게서 나오시는 진리의 영이 오시면, 그분께서 나를 증언하실 것이다."},"117":{"book_name":"Jn","no_chap":14,"no_verse":16,"cont":"그리고 내가 아버지께 청하면, 아버지께서는 다른 보호자를 너희에게 보내시어, 영원히 너희와 함께 있도록 하실 것이다."},"118":{"book_name":"Jn","no_chap":16,"no_verse":13,"cont":"그러나 그분 곧 진리의 영께서 오시면 너희를 모든 진리 안으로 이끌어 주실 것이다. 그분께서는 스스로 이야기하지 않으시고 들으시는 것만 이야기하시며, 또 앞으로 올 일들을 너희에게 알려 주실 것이다."},"119":{"book_name":"Jn","no_chap":1,"no_verse":29,"cont":"이튿날 요한은 예수님께서 자기 쪽으로 오시는 것을 보고 말하였다. “보라, 세상의 죄를 없애시는 하느님의 어린양이시다."},"120":{"book_name":"Jn","no_chap":17,"no_verse":21,"cont":"그들이 모두 하나가 되게 해 주십시오. 아버지, 아버지께서 제 안에 계시고 제가 아버지 안에 있듯이, 그들도 우리 안에 있게 해 주십시오. 그리하여 아버지께서 저를 보내셨다는 것을 세상이 믿게 하십시오."},"121":{"book_name":"Jn","no_chap":13,"no_verse":34,"cont":"내가 너희에게 새 계명을 준다. 서로 사랑하여라. 내가 너희를 사랑한 것처럼 너희도 서로 사랑하여라."},"122":{"book_name":"Jn","no_chap":14,"no_verse":28,"cont":"‘나는 갔다가 너희에게 돌아온다.’고 한 내 말을 너희는 들었다. 너희가 나를 사랑한다면 내가 아버지께 가는 것을 기뻐할 것이다. 아버지께서 나보다 위대하신 분이시기 때문이다."},"123":{"book_name":"1Cor","no_chap":13,"no_verse":13,"cont":"그러므로 이제 믿음과 희망과 사랑 이 세 가지는 계속됩니다. 그 가운데에서 으뜸은 사랑입니다."},"124":{"book_name":"1Cor","no_chap":13,"no_verse":12,"cont":"우리가 지금은 거울에 비친 모습처럼 어렴풋이 보지만 그때에는 얼굴과 얼굴을 마주 볼 것입니다. 내가 지금은 부분적으로 알지만 그때에는 하느님께서 나를 온전히 아시듯 나도 온전히 알게 될 것입니다."},"125":{"book_name":"1Cor","no_chap":15,"no_verse":4,"cont":"묻히셨으며, 성경 말씀대로 사흗날에 되살아나시어,"},"126":{"book_name":"Mt","no_chap":18,"no_verse":20,"cont":"두 사람이나 세 사람이라도 내 이름으로 모인 곳에는 나도 함께 있기 때문이다. ”"},"127":{"book_name":"Mt","no_chap":5,"no_verse":48,"cont":"그러므로 하늘의 너희 아버지께서 완전하신 것처럼 너희도 완전한 사람이 되어야 한다. ”"},"128":{"book_name":"Mt","no_chap":6,"no_verse":9,"cont":"“그러므로 너희는 이렇게 기도하여라. ‘하늘에 계신 저희 아버지 아버지의 이름을 거룩히 드러내시며"},"129":{"book_name":"Mt","no_chap":1,"no_verse":21,"cont":"마리아가 아들을 낳으리니 그 이름을 예수라고 하여라. 그분께서 당신 백성을 죄에서 구원하실 것이다.”"},"130":{"book_name":"Mt","no_chap":1,"no_verse":23,"cont":"“보아라, 동정녀가 잉태하여 아들을 낳으리니 그 이름을 임마누엘이라고 하리라.” 하신 말씀이다. 임마누엘은 번역하면 ‘하느님께서 우리와 함께 계시다.’는 뜻이다."},"131":{"book_name":"Lk","no_chap":1,"no_verse":35,"cont":"천사가 마리아에게 대답하였다. “성령께서 너에게 내려오시고 지극히 높으신 분의 힘이 너를 덮을 것이다. 그러므로 태어날 아기는 거룩하신 분, 하느님의 아드님이라고 불릴 것이다."},"132":{"book_name":"Lk","no_chap":1,"no_verse":38,"cont":"마리아가 말하였다. “보십시오, 저는 주님의 종입니다. 말씀하신 대로 저에게 이루어지기를 바랍니다. ” 그러자 천사는 마리아에게서 떠나갔다."},"133":{"book_name":"Lk","no_chap":22,"no_verse":19,"cont":"예수님께서는 또 빵을 들고 감사를 드리신 다음, 그것을 떼어 사도들에게 주시며 말씀하셨다. “이는 너희를 위하여 내어 주는 내 몸이다. 너희는 나를 기억하여 이를 행하여라.”"},"134":{"book_name":"Lk","no_chap":24,"no_verse":27,"cont":"그리고 이어서 모세와 모든 예언자로부터 시작하여 성경 전체에 걸쳐 당신에 관한 기록들을 그들에게 설명해 주셨다."},"135":{"book_name":"Lk","no_chap":1,"no_verse":28,"cont":"천사가 마리아의 집으로 들어가 말하였다. “은총이 가득한 이여, 기뻐하여라. 주님께서 너와 함께 계시다. ”"},"136":{"book_name":"Mk","no_chap":10,"no_verse":45,"cont":"사실 사람의 아들은 섬김을 받으러 온 것이 아니라 섬기러 왔고, 또 많은 이들의 몸값으로 자기 목숨을 바치러 왔다. ”"},"137":{"book_name":"Mk","no_chap":14,"no_verse":24,"cont":"그때에 예수님께서 그들에게 이르셨다. “이는 많은 사람을 위하여 흘리는 내 계약의 피다."},"138":{"book_name":"Acts","no_chap":2,"no_verse":38,"cont":"베드로가 그들에게 말하였다. “회개하십시오. 그리고 저마다 예수 그리스도의 이름으로 세례를 받아 여러분의 죄를 용서받으십시오. 그러면 성령을 선물로 받을 것입니다."},"139":{"book_name":"Acts","no_chap":17,"no_verse":28,"cont":"여러분의 시인 가운데 몇 사람이 ‘우리도 그분의 자녀다.’ 하고 말하였듯이, 우리는 그분 안에서 살고 움직이며 존재합니다."},"140":{"book_name":"Acts","no_chap":2,"no_verse":4,"cont":"그러자 그들은 모두 성령으로 가득 차, 성령께서 표현의 능력을 주시는 대로 다른 언어들로 말하기 시작하였다."},"141":{"book_name":"Gal","no_chap":4,"no_verse":4,"cont":"그러나 때가 차자 하느님께서 당신의 아드님을 보내시어 여인에게서 태어나 율법 아래 놓이게 하셨습니다."},"142":{"book_name":"Gal","no_chap":3,"no_verse":13,"cont":"그리스도께서는 우리를 위하여 스스로 저주받은 몸이 되시어, 우리를 율법의 저주에서 속량해 주셨습니다. 성경에 “나무에 매달린 사람은 모두 저주받은 자다.”라고 기록되어 있기 때문입니다."},"143":{"book_name":"Gal","no_chap":2,"no_verse":16,"cont":"그러나 사람은 율법에 따른 행위가 아니라 예수 그리스도에 대한 믿음으로 의롭게 된다는 사실을 우리는 알고 있습니다. 그래서 우리는 율법에 따른 행위가 아니라 그리스도에 대한 믿음으로 의롭게 되려고 그리스도 예수님을 믿게 되었습니다. 어떠한 인간도 율법에 따른 행위로 의롭게 되지 않기 때문입니다."},"144":{"book_name":"Eph","no_chap":2,"no_verse":9,"cont":"인간의 행위에서 나오는 것이 아니니 아무도 자기 자랑을 할 수 없습니다."},"145":{"book_name":"Eph","no_chap":1,"no_verse":10,"cont":"그것은 때가 차면 하늘과 땅에 있는 만물을 그리스도 안에서 그분을 머리로 하여 한데 모으는 계획입니다."},"146":{"book_name":"Eph","no_chap":1,"no_verse":3,"cont":"우리 주 예수 그리스도의 아버지 하느님께서 찬미받으시기를 빕니다. 하느님께서는 그리스도 안에서 하늘의 온갖 영적인 복을 우리에게 내리셨습니다."},"147":{"book_name":"Eph","no_chap":5,"no_verse":32,"cont":"이는 큰 신비입니다. 그러나 나는 그리스도와 교회를 두고 이 말을 합니다."},"148":{"book_name":"Col","no_chap":1,"no_verse":18,"cont":"그분은 또한 당신 몸인 교회의 머리이십니다. 그분은 시작이시며 죽은 이들 가운데에서 맏이이십니다. 그리하여 만물 가운데에서 으뜸이 되십니다."},"149":{"book_name":"Col","no_chap":2,"no_verse":9,"cont":"온전히 충만한 신성이 육신의 형태로 그리스도 안에 머무르고 있습니다."},"150":{"book_name":"Heb","no_chap":13,"no_verse":8,"cont":"예수 그리스도는 어제도 오늘도 또 영원히 같은 분이십니다."},"151":{"book_name":"2Cor","no_chap":13,"no_verse":13,"cont":"주 예수 그리스도의 은총과 하느님의 사랑과 성령의 친교가 여러분 모두와 함께하기를 빕니다."},"152":{"book_name":"Is","no_chap":6,"no_verse":3,"cont":"그리고 그들은 서로 주고받으며 외쳤다. “거룩하시다, 거룩하시다, 거룩하시다, 만군의 주님! 온 땅에 그분의 영광이 가득하다. ”"},"153":{"book_name":"Is","no_chap":11,"no_verse":1,"cont":"이사이의 그루터기에서 햇순이 돋아나고 그 뿌리에서 새싹이 움트리라."},"154":{"book_name":"Is","no_chap":53,"no_verse":12,"cont":"그러므로 나는 그가 귀인들과 함께 제 몫을 차지하고 강자들과 함께 전리품을 나누게 하리라. 이는 그가 죽음에 이르기까지 자신을 버리고 무법자들 가운데 하나로 헤아려졌기 때문이다. 또 그가 많은 이들의 죄를 메고 갔으며 무법자들을 위하여 빌었기 때문이다."},"155":{"book_name":"Ps","no_chap":19,"no_verse":2,"cont":"하늘은 하느님의 영광을 이야기하고 창공은 그분 손의 솜씨를 알리네."},"156":{"book_name":"Ps","no_chap":33,"no_verse":6,"cont":"주님의 말씀으로 하늘이, 그분의 입김으로 그 모든 군대가 만들어졌네."},"157":{"book_name":"Ex","no_chap":33,"no_verse":20,"cont":"그리고 다시 말씀하셨다. “그러나 내 얼굴을 보지는 못한다. 나를 본 사람은 아무도 살 수 없다.”"},"158":{"book_name":"Ex","no_chap":34,"no_verse":6,"cont":"주님께서는 모세 앞을 지나가며 선포하셨다. “주님은, 주님은 자비하고 너그러운 하느님이다. 분노에 더디고 자애와 진실이 충만하며"},"159":{"book_name":"Gn","no_chap":3,"no_verse":19,"cont":"너는 흙에서 나왔으니 흙으로 돌아갈 때까지 얼굴에 땀을 흘려야 양식을 먹을 수 있으리라. 너는 먼지이니 먼지로 돌아가리라.”"},"160":{"book_name":"Gn","no_chap":1,"no_verse":3,"cont":"하느님께서 말씀하시기를 “빛이 생겨라.” 하시자 빛이 생겼다."},"161":{"book_name":"Gn","no_chap":2,"no_verse":18,"cont":"주 하느님께서 말씀하셨다. “사람이 혼자 있는 것이 좋지 않으니, 그에게 알맞은 협력자를 만들어 주겠다.”"},"162":{"book_name":"Rom","no_chap":8,"no_verse":3,"cont":"율법이 육으로 말미암아 나약해져 이룰 수 없던 것을 하느님께서 이루셨습니다. 곧 당신의 친아드님을 죄 많은 육의 모습을 지닌 속죄 제물로 보내시어 그 육 안에서 죄를 처단하셨습니다."},"163":{"book_name":"Rom","no_chap":8,"no_verse":11,"cont":"예수님을 죽은 이들 가운데에서 일으키신 분의 영께서 여러분 안에 사시면, 그리스도를 죽은 이들 가운데에서 일으키신 분께서 여러분 안에 사시는 당신의 영을 통하여 여러분의 죽을 몸도 다시 살리실 것입니다."},"164":{"book_name":"Ps","no_chap":51,"no_verse":12,"cont":"하느님, 깨끗한 마음을 제게 만들어 주시고 굳건한 영을 제 안에 새롭게 하소서."},"165":{"book_name":"Rom","no_chap":5,"no_verse":5,"cont":"그리고 희망은 우리를 부끄럽게 하지 않습니다. 우리가 받은 성령을 통하여 하느님의 사랑이 우리 마음에 부어졌기 때문입니다."},"166":{"book_name":"Rom","no_chap":1,"no_verse":4,"cont":"거룩한 영으로는 죽은 이들 가운데에서 부활하시어, 힘을 지니신 하느님의 아드님으로 확인되신 우리 주 예수 그리스도이십니다."},"167":{"book_name":"Is","no_chap":53,"no_verse":7,"cont":"학대받고 천대받았지만 그는 자기 입을 열지 않았다. 도살장에 끌려가는 어린양처럼 털 깎는 사람 앞에 잠자코 서 있는 어미 양처럼 그는 자기 입을 열지 않았다."},"168":{"book_name":"Rom","no_chap":12,"no_verse":1,"cont":"그러므로 형제 여러분, 내가 하느님의 자비에 힘입어 여러분에게 권고합니다. 여러분의 몸을 하느님 마음에 드는 거룩한 산 제물로 바치십시오. 이것이 바로 여러분이 드려야 하는 합당한 예배입니다."},"169":{"book_name":"Rom","no_chap":12,"no_verse":2,"cont":"여러분은 현세에 동화되지 말고 정신을 새롭게 하여 여러분 자신이 변화되게 하십시오. 그리하여 무엇이 하느님의 뜻인지, 무엇이 선하고 무엇이 하느님 마음에 들며 무엇이 완전한 것인지 분별할 수 있게 하십시오."},"170":{"book_name":"Gn","no_chap":3,"no_verse":6,"cont":"여자가 쳐다보니 그 나무 열매는 먹음직하고 소담스러워 보였다. 그뿐만 아니라 그것은 슬기롭게 해 줄 것처럼 탐스러웠다. 그래서 여자가 열매 하나를 따서 먹고 자기와 함께 있는 남편에게도 주자, 그도 그것을 먹었다."},"171":{"book_name":"Rom","no_chap":8,"no_verse":30,"cont":"그렇게 미리 정하신 이들을 또한 부르셨고, 부르신 이들을 또한 의롭게 하셨으며, 의롭게 하신 이들을 또한 영광스럽게 해 주셨습니다."},"172":{"book_name":"Rom","no_chap":8,"no_verse":32,"cont":"당신의 친아드님마저 아끼지 않으시고 우리 모두를 위하여 내어 주신 분께서, 어찌 그 아드님과 함께 모든 것을 우리에게 베풀어 주지 않으시겠습니까?"},"173":{"book_name":"Ps","no_chap":8,"no_verse":5,"cont":"인간이 무엇이기에 이토록 기억해 주십니까? 사람이 무엇이기에 이토록 돌보아 주십니까?"},"174":{"book_name":"Rom","no_chap":8,"no_verse":26,"cont":"이와 같이, 성령께서도 나약한 우리를 도와주십니다. 우리는 올바른 방식으로 기도할 줄 모르지만, 성령께서 몸소 말로 다 할 수 없이 탄식하시며 우리를 대신하여 간구해 주십니다."},"175":{"book_name":"Rom","no_chap":6,"no_verse":6,"cont":"우리는 압니다. 우리의 옛 인간이 그분과 함께 십자가에 못 박힘으로써 죄의 지배를 받는 몸이 소멸하여, 우리가 더 이상 죄의 종노릇을 하지 않게 되었습니다."},"176":{"book_name":"Ps","no_chap":16,"no_verse":10,"cont":"당신께서는 제 영혼을 저승에 버려두지 않으시고 당신께 충실한 이는 구렁을 아니 보게 하십니다."},"177":{"book_name":"Rom","no_chap":2,"no_verse":15,"cont":"그들의 양심이 증언하고 그들의 엇갈리는 생각들이 서로 고발하기도 하고 변호하기도 하면서, 그들은 율법에서 요구하는 행위가 자기들의 마음에 쓰여 있음을 보여 줍니다."},"178":{"book_name":"Rom","no_chap":3,"no_verse":10,"cont":"이는 성경에 기록된 그대로입니다. “의로운 이가 없다. 하나도 없다."},"179":{"book_name":"Ex","no_chap":20,"no_verse":2,"cont":"“나는 너를 이집트 땅, 종살이하던 집에서 이끌어 낸 주 너의 하느님이다."},"180":{"book_name":"Rom","no_chap":4,"no_verse":17,"cont":"그것은 성경에 “내가 너를 많은 민족의 조상으로 만들었다.”라고 기록된 그대로입니다. 아브라함은 자기가 믿는 분, 곧 죽은 이들을 다시 살리시고 존재하지 않는 것을 존재하도록 불러내시는 하느님 앞에서 우리 모두의 조상이 되었습니다."},"181":{"book_name":"Rom","no_chap":13,"no_verse":1,"cont":"사람은 누구나 위에서 다스리는 권위에 복종해야 합니다. 하느님에게서 나오지 않는 권위란 있을 수 없고, 현재의 권위들도 하느님께서 세우신 것입니다."},"182":{"book_name":"Is","no_chap":53,"no_verse":10,"cont":"그러나 그를 으스러뜨리고자 하신 것은 주님의 뜻이었고 그분께서 그를 병고에 시달리게 하셨다. 그가 자신을 속죄 제물로 내놓으면 그는 후손을 보며 오래 살고 그를 통하여 주님의 뜻이 이루어지리라."},"183":{"book_name":"Jn","no_chap":3,"no_verse":3,"cont":"그러자 예수님께서 그에게 이르셨다. “내가 진실로 진실로 너에게 말한다. 누구든지 위로부터 태어나지 않으면 하느님의 나라를 볼 수 없다. ”"},"184":{"book_name":"Jn","no_chap":1,"no_verse":4,"cont":"그분 안에 생명이 있었으니 그 생명은 사람들의 빛이었다."},"185":{"book_name":"Is","no_chap":53,"no_verse":11,"cont":"그는 제 고난의 끝에 빛을 보고 자기의 예지로 흡족해하리라. 의로운 나의 종은 많은 이들을 의롭게 하고 그들의 죄악을 짊어지리라."},"186":{"book_name":"Jn","no_chap":6,"no_verse":35,"cont":"예수님께서 그들에게 이르셨다. “내가 생명의 빵이다. 나에게 오는 사람은 결코 배고프지 않을 것이며, 나를 믿는 사람은 결코 목마르지 않을 것이다."},"187":{"book_name":"Jn","no_chap":14,"no_verse":17,"cont":"그분은 진리의 영이시다. 세상은 그분을 보지도 못하고 알지도 못하기 때문에 그분을 받아들이지 못하지만, 너희는 그분을 알고 있다. 그분께서 너희와 함께 머무르시고 너희 안에 계시기 때문이다."},"188":{"book_name":"Dn","no_chap":7,"no_verse":13,"cont":"내가 이렇게 밤의 환시 속에서 앞을 보고 있는데 사람의 아들 같은 이가 하늘의 구름을 타고 나타나 연로하신 분께 가자 그분 앞으로 인도되었다."},"189":{"book_name":"Jn","no_chap":5,"no_verse":26,"cont":"아버지께서 당신 안에 생명을 가지고 계신 것처럼, 아들도 그 안에 생명을 가지게 해 주셨기 때문이다."},"190":{"book_name":"Jn","no_chap":17,"no_verse":5,"cont":"아버지, 세상이 생기기 전에 제가 아버지 앞에서 누리던 그 영광으로, 이제 다시 아버지 앞에서 저를 영광스럽게 해 주십시오.”"},"191":{"book_name":"Jer","no_chap":31,"no_verse":31,"cont":"보라, 그날이 온다. 주님의 말씀이다. 그때에 나는 이스라엘 집안과 유다 집안과 새 계약을 맺겠다."},"192":{"book_name":"Jn","no_chap":8,"no_verse":12,"cont":"예수님께서 다시 그들에게 말씀하셨다. “나는 세상의 빛이다. 나를 따르는 이는 어둠 속을 걷지 않고 생명의 빛을 얻을 것이다.”"},"193":{"book_name":"Jn","no_chap":20,"no_verse":22,"cont":"이렇게 이르시고 나서 그들에게 숨을 불어넣으며 말씀하셨다. “성령을 받아라."},"194":{"book_name":"Jer","no_chap":31,"no_verse":33,"cont":"그 시대가 지난 뒤에 내가 이스라엘 집안과 맺어 줄 계약은 이러하다. 주님의 말씀이다. 나는 그들의 가슴에 내 법을 넣어 주고, 그들의 마음에 그 법을 새겨 주겠다. 그리하여 나는 그들의 하느님이 되고 그들은 나의 백성이 될 것이다."},"195":{"book_name":"Jn","no_chap":11,"no_verse":25,"cont":"그러자 예수님께서 그에게 이르셨다. “나는 부활이요 생명이다. 나를 믿는 사람은 죽더라도 살고,"},"196":{"book_name":"Jn","no_chap":10,"no_verse":10,"cont":"도둑은 다만 훔치고 죽이고 멸망시키려고 올 뿐이다. 그러나 나는 양들이 생명을 얻고 또 얻어 넘치게 하려고 왔다."},"197":{"book_name":"Ez","no_chap":36,"no_verse":26,"cont":"너희에게 새 마음을 주고 너희 안에 새 영을 넣어 주겠다. 너희 몸에서 돌로 된 마음을 치우고, 살로 된 마음을 넣어 주겠다."},"198":{"book_name":"Jn","no_chap":6,"no_verse":63,"cont":"영은 생명을 준다. 그러나 육은 아무 쓸모가 없다. 내가 너희에게 한 말은 영이며 생명이다."},"199":{"book_name":"Jn","no_chap":20,"no_verse":31,"cont":"이것들을 기록한 목적은 예수님께서 메시아시며 하느님의 아드님이심을 여러분이 믿고, 또 그렇게 믿어서 그분의 이름으로 생명을 얻게 하려는 것이다."},"200":{"book_name":"Gn","no_chap":1,"no_verse":31,"cont":"하느님께서 보시니 손수 만드신 모든 것이 참 좋았다. 저녁이 되고 아침이 되니 엿샛날이 지났다."},"201":{"book_name":"Mt","no_chap":3,"no_verse":16,"cont":"예수님께서는 세례를 받으시고 곧 물에서 올라오셨다. 그때 그분께 하늘이 열렸다. 그분께서는 하느님의 영이 비둘기처럼 당신 위로 내려오시는 것을 보셨다."},"202":{"book_name":"Mt","no_chap":3,"no_verse":17,"cont":"그리고 하늘에서 이렇게 말하는 소리가 들려왔다. “이는 내가 사랑하는 아들, 내 마음에 드는 아들이다.”"},"203":{"book_name":"Ps","no_chap":139,"no_verse":14,"cont":"제가 오묘하게 지어졌으니 당신을 찬송합니다. 당신의 조물들은 경이로울 뿐. 제 영혼이 이를 잘 압니다."},"204":{"book_name":"Mt","no_chap":22,"no_verse":39,"cont":"둘째도 이와 같다. ‘네 이웃을 너 자신처럼 사랑해야 한다.’ 는 것이다."},"205":{"book_name":"Mt","no_chap":11,"no_verse":27,"cont":"“나의 아버지께서는 모든 것을 나에게 넘겨주셨다. 그래서 아버지 외에는 아무도 아들을 알지 못한다. 또 아들 외에는, 그리고 그가 아버지를 드러내 보여 주려는 사람 외에는 아무도 아버지를 알지 못한다.”"},"206":{"book_name":"Ps","no_chap":118,"no_verse":22,"cont":"집 짓는 이들이 내버린 돌 그 돌이 모퉁이의 머릿돌이 되었네."},"207":{"book_name":"Mt","no_chap":20,"no_verse":28,"cont":"사람의 아들도 섬김을 받으러 온 것이 아니라 섬기러 왔고, 또 많은 이들의 몸값으로 자기 목숨을 바치러 왔다. ”"},"208":{"book_name":"Mt","no_chap":27,"no_verse":46,"cont":"오후 세 시쯤에 예수님께서 큰 소리로, “엘리 엘리 레마 사박타니?” 하고 부르짖으셨다. 이는 “저의 하느님, 저의 하느님, 어찌하여 저를 버리셨습니까?” 라는 뜻이다."},"209":{"book_name":"Ps","no_chap":119,"no_verse":105,"cont":"(눈) 당신 말씀은 제 발에 등불, 저의 길에 빛입니다."},"210":{"book_name":"Mt","no_chap":25,"no_verse":40,"cont":"그러면 임금이 대답할 것이다. ‘내가 진실로 너희에게 말한다. 너희가 내 형제들인 이 가장 작은 이들 가운데 한 사람에게 해 준 것이 바로 나에게 해 준 것이다.’"},"211":{"book_name":"Mt","no_chap":5,"no_verse":17,"cont":"“내가 율법이나 예언서들을 폐지하러 온 줄로 생각하지 마라. 폐지하러 온 것이 아니라 오히려 완성하러 왔다."},"212":{"book_name":"Ps","no_chap":90,"no_verse":2,"cont":"산들이 생기기 전에 땅이며 누리가 나기 전에 영원에서 영원까지 당신은 하느님이십니다."},"213":{"book_name":"Mt","no_chap":7,"no_verse":12,"cont":"“그러므로 남이 너희에게 해 주기를 바라는 그대로 너희도 남에게 해 주어라. 이것이 율법과 예언서의 정신이다.”"},"214":{"book_name":"1Cor","no_chap":12,"no_verse":3,"cont":"그래서 내가 여러분에게 일러둡니다. 하느님의 영에 힘입어 말하는 사람은 아무도 “예수는 저주를 받아라.” 할 수 없고, 성령에 힘입지 않고서는 아무도 “예수님은 주님이시다.” 할 수 없습니다."},"215":{"book_name":"Gn","no_chap":22,"no_verse":18,"cont":"네가 나에게 순종하였으니, 세상의 모든 민족들이 너의 후손을 통하여 복을 받을 것이다.”"},"216":{"book_name":"1Cor","no_chap":15,"no_verse":20,"cont":"그러나 이제 그리스도께서는 죽은 이들 가운데에서 되살아나셨습니다. 죽은 이들의 맏물이 되셨습니다."},"217":{"book_name":"1Cor","no_chap":15,"no_verse":14,"cont":"그리스도께서 되살아나지 않으셨다면, 우리의 복음 선포도 헛되고 여러분의 믿음도 헛됩니다."},"218":{"book_name":"Gn","no_chap":17,"no_verse":7,"cont":"나는 나와 너 사이에, 그리고 네 뒤에 오는 후손들 사이에 대대로 내 계약을 영원한 계약으로 세워, 너와 네 뒤에 오는 후손들에게 하느님이 되어 주겠다."},"219":{"book_name":"1Cor","no_chap":8,"no_verse":6,"cont":"우리에게는 하느님 아버지 한 분이 계실 뿐입니다. 모든 것이 그분에게서 나왔고 우리는 그분을 향하여 나아갑니다. 또 주님은 예수 그리스도 한 분이 계실 뿐입니다. 모든 것이 그분으로 말미암아 있고 우리도 그분으로 말미암아 존재합니다."},"220":{"book_name":"1Cor","no_chap":3,"no_verse":16,"cont":"여러분이 하느님의 성전이고 하느님의 영께서 여러분 안에 계시다는 사실을 여러분은 모릅니까?"},"221":{"book_name":"Gn","no_chap":9,"no_verse":6,"cont":"사람의 피를 흘린 자 그자도 사람에 의해서 피를 흘려야 하리라. 하느님께서 당신 모습으로 사람을 만드셨기 때문이다."},"222":{"book_name":"1Cor","no_chap":6,"no_verse":19,"cont":"여러분의 몸이 여러분 안에 계시는 성령의 성전임을 모릅니까? 그 성령을 여러분이 하느님에게서 받았고, 또 여러분은 여러분 자신의 것이 아님을 모릅니까?"},"223":{"book_name":"1Cor","no_chap":10,"no_verse":16,"cont":"우리가 축복하는 그 축복의 잔은 그리스도의 피에 동참하는 것이 아닙니까? 우리가 떼는 빵은 그리스도의 몸에 동참하는 것이 아닙니까?"},"224":{"book_name":"Ex","no_chap":20,"no_verse":4,"cont":"너는 위로 하늘에 있는 것이든, 아래로 땅 위에 있는 것이든, 땅 아래로 물속에 있는 것이든 그 모습을 본뜬 어떤 신상도 만들어서는 안 된다."},"225":{"book_name":"1Cor","no_chap":1,"no_verse":18,"cont":"멸망할 자들에게는 십자가에 관한 말씀이 어리석은 것이지만, 구원을 받을 우리에게는 하느님의 힘입니다."},"226":{"book_name":"2Cor","no_chap":5,"no_verse":19,"cont":"곧 하느님께서는 그리스도 안에서 세상을 당신과 화해하게 하시면서, 사람들에게 그들의 잘못을 따지지 않으시고 우리에게 화해의 말씀을 맡기셨습니다."},"227":{"book_name":"Lv","no_chap":19,"no_verse":18,"cont":"너희는 동포에게 앙갚음하거나 앙심을 품어서는 안 된다. 네 이웃을 너 자신처럼 사랑해야 한다. 나는 주님이다."},"228":{"book_name":"2Cor","no_chap":3,"no_verse":17,"cont":"주님은 영이십니다. 그리고 주님의 영이 계신 곳에는 자유가 있습니다."},"229":{"book_name":"2Cor","no_chap":4,"no_verse":4,"cont":"그들의 경우, 이 세상의 신이 불신자들의 마음을 어둡게 하여, 하느님의 모상이신 그리스도의 영광을 선포하는 복음의 빛을 보지 못하게 한 것입니다."},"230":{"book_name":"Lv","no_chap":19,"no_verse":2,"cont":"“너는 이스라엘 자손들의 온 공동체에게 일러라. 그들에게 이렇게 말하여라. ‘나, 주 너희 하느님이 거룩하니 너희도 거룩한 사람이 되어야 한다."},"231":{"book_name":"Gal","no_chap":3,"no_verse":27,"cont":"그리스도와 하나 되는 세례를 받은 여러분은 다 그리스도를 입었습니다."},"232":{"book_name":"Gal","no_chap":4,"no_verse":6,"cont":"진정 여러분이 자녀이기 때문에 하느님께서 당신 아드님의 영을 우리 마음 안에 보내 주셨습니다. 그 영께서 “아빠! 아버지!” 하고 외치고 계십니다."},"233":{"book_name":"Dt","no_chap":18,"no_verse":15,"cont":"“주 너희 하느님께서 너희 동족 가운데에서 나와 같은 예언자를 일으켜 주실 것이니, 너희는 그의 말을 들어야 한다."},"234":{"book_name":"Gal","no_chap":5,"no_verse":6,"cont":"사실 그리스도 예수님 안에서는 할례를 받았느냐 받지 않았느냐가 중요하지 않습니다. 사랑으로 행동하는 믿음만이 중요할 따름입니다."},"235":{"book_name":"Eph","no_chap":4,"no_verse":4,"cont":"하느님께서 여러분을 부르실 때에 하나의 희망을 주신 것처럼, 그리스도의 몸도 하나이고 성령도 한 분이십니다."},"236":{"book_name":"Dt","no_chap":30,"no_verse":19,"cont":"나는 오늘 하늘과 땅을 증인으로 세우고, 생명과 죽음, 축복과 저주를 너희 앞에 내놓았다. 너희와 너희 후손이 살려면 생명을 선택해야 한다."},"237":{"book_name":"Eph","no_chap":4,"no_verse":5,"cont":"주님도 한 분이시고 믿음도 하나이며 세례도 하나이고,"},"238":{"book_name":"Eph","no_chap":2,"no_verse":10,"cont":"우리는 하느님의 작품입니다. 우리는 선행을 하도록 그리스도 예수님 안에서 창조되었습니다. 하느님께서는 우리가 선행을 하며 살아가도록 그 선행을 미리 준비하셨습니다."},"239":{"book_name":"Prv","no_chap":8,"no_verse":22,"cont":"“주님께서는 그 옛날 모든 일을 하시기 전에 당신의 첫 작품으로 나를 지으셨다."},"240":{"book_name":"Eph","no_chap":1,"no_verse":23,"cont":"교회는 그리스도의 몸으로서, 모든 면에서 만물을 충만케 하시는 그리스도로 충만해 있습니다."},"241":{"book_name":"Phil","no_chap":2,"no_verse":13,"cont":"하느님은 당신 호의에 따라 여러분 안에서 활동하시어, 의지를 일으키시고 그것을 실천하게도 하시는 분이십니다."},"242":{"book_name":"Is","no_chap":40,"no_verse":3,"cont":"한 소리가 외친다. “너희는 광야에 주님의 길을 닦아라. 우리 하느님을 위하여 사막에 길을 곧게 내어라."},"243":{"book_name":"Col","no_chap":1,"no_verse":20,"cont":"그분 십자가의 피를 통하여 평화를 이룩하시어 땅에 있는 것이든 하늘에 있는 것이든 그분을 통하여 그분을 향하여 만물을 기꺼이 화해시키셨습니다."},"244":{"book_name":"Col","no_chap":1,"no_verse":24,"cont":"이제 나는 여러분을 위하여 고난을 겪으며 기뻐합니다. 그리스도의 환난에서 모자란 부분을 내가 이렇게 그분의 몸인 교회를 위하여 내 육신으로 채우고 있습니다."},"245":{"book_name":"Is","no_chap":42,"no_verse":1,"cont":"여기에 나의 종이 있다. 그는 내가 붙들어 주는 이, 내가 선택한 이, 내 마음에 드는 이다. 내가 그에게 나의 영을 주었으니 그는 민족들에게 공정을 펴리라."},"246":{"book_name":"1Tm","no_chap":3,"no_verse":16,"cont":"우리 신앙의 신비는 참으로 위대합니다. 그분께서는 사람으로 나타나시고 그 옳으심이 성령으로 입증되셨으며 천사들에게 당신 모습을 보이셨습니다. 모든 민족들에게 선포되시어 온 세상이 믿게 된 그분께서는 영광 속으로 올라가셨습니다."},"247":{"book_name":"1Tm","no_chap":2,"no_verse":4,"cont":"하느님께서는 모든 사람이 구원을 받고 진리를 깨닫게 되기를 원하십니다."},"248":{"book_name":"Is","no_chap":61,"no_verse":1,"cont":"주님께서 나에게 기름을 부어 주시니 주 하느님의 영이 내 위에 내리셨다. 주님께서 나를 보내시어 가난한 이들에게 기쁜 소식을 전하고 마음이 부서진 이들을 싸매어 주며 잡혀간 이들에게 해방을, 갇힌 이들에게 석방을 선포하게 하셨다."},"249":{"book_name":"2Tm","no_chap":3,"no_verse":17,"cont":"그리하여 하느님의 사람이 온갖 선행을 할 능력을 갖춘 유능한 사람이 되게 해 줍니다."},"250":{"book_name":"Ti","no_chap":3,"no_verse":5,"cont":"하느님께서 우리를 구원해 주셨습니다. 우리가 한 의로운 일 때문이 아니라 당신 자비에 따라, 성령을 통하여 거듭나고 새로워지도록 물로 씻어 구원하신 것입니다."},"251":{"book_name":"Is","no_chap":52,"no_verse":13,"cont":"보라, 나의 종은 성공을 거두리라. 그는 높이 올라 숭고해지고 더없이 존귀해지리라."},"252":{"book_name":"Heb","no_chap":2,"no_verse":14,"cont":"이 자녀들이 피와 살을 나누었듯이, 예수님께서도 그들과 함께 피와 살을 나누어 가지셨습니다. 그것은 죽음의 권능을 쥐고 있는 자 곧 악마를 당신의 죽음으로 파멸시키시고,"},"253":{"book_name":"Heb","no_chap":2,"no_verse":17,"cont":"그렇기 때문에 그분께서는 모든 점에서 형제들과 같아지셔야 했습니다. 자비로울 뿐만 아니라 하느님을 섬기는 일에 충실한 대사제가 되시어, 백성의 죄를 속죄하시려는 것이었습니다."},"254":{"book_name":"Is","no_chap":45,"no_verse":23,"cont":"내가 나 자신을 두고 맹세한다. 내 입에서 의로운 말이 나갔으니 그 말은 돌이킬 수 없는 것이다. 정녕 모두 나에게 무릎을 꿇고 입으로 맹세하며"},"255":{"book_name":"Heb","no_chap":4,"no_verse":12,"cont":"사실 하느님의 말씀은 살아 있고 힘이 있으며 어떤 쌍날칼보다도 날카롭습니다. 그래서 사람 속을 꿰찔러 혼과 영을 가르고 관절과 골수를 갈라, 마음의 생각과 속셈을 가려냅니다."},"256":{"book_name":"Heb","no_chap":10,"no_verse":10,"cont":"이 “뜻”에 따라, 예수 그리스도의 몸이 단 한 번 바쳐짐으로써 우리가 거룩하게 되었습니다."},"257":{"book_name":"Gn","no_chap":6,"no_verse":5,"cont":"주님께서는 사람들의 악이 세상에 많아지고, 그들 마음의 모든 생각과 뜻이 언제나 악하기만 한 것을 보시고,"},"258":{"book_name":"Jas","no_chap":2,"no_verse":24,"cont":"여러분도 보다시피, 사람은 믿음만으로 의롭게 되는 것이 아니라 실천으로 의롭게 됩니다."},"259":{"book_name":"Jas","no_chap":2,"no_verse":17,"cont":"이와 마찬가지로 믿음에 실천이 없으면 그러한 믿음은 죽은 것입니다."},"260":{"book_name":"Gn","no_chap":2,"no_verse":2,"cont":"하느님께서는 하시던 일을 이렛날에 다 이루셨다. 그분께서는 하시던 일을 모두 마치시고 이렛날에 쉬셨다."},"261":{"book_name":"1Pt","no_chap":3,"no_verse":19,"cont":"그리하여 감옥에 있는 영들에게도 가시어 말씀을 선포하셨습니다."},"262":{"book_name":"1Pt","no_chap":2,"no_verse":24,"cont":"그분께서는 우리의 죄를 당신의 몸에 친히 지시고 십자 나무에 달리시어, 죄에서는 죽은 우리가 의로움을 위하여 살게 해 주셨습니다. 그분의 상처로 여러분은 병이 나았습니다."},"263":{"book_name":"Ex","no_chap":20,"no_verse":8,"cont":"안식일을 기억하여 거룩하게 지켜라."},"264":{"book_name":"1Pt","no_chap":2,"no_verse":9,"cont":"그러나 여러분은 “선택된 겨레고 임금의 사제단이며 거룩한 민족이고 그분의 소유가 된 백성입니다. 그러므로 여러분은” 여러분을 어둠에서 불러내어 당신의 놀라운 빛 속으로 이끌어 주신 분의 “위업을 선포하게 되었습니다.”"},"265":{"book_name":"2Pt","no_chap":1,"no_verse":4,"cont":"그분께서는 그 영광과 능력으로 귀중하고 위대한 약속을 우리에게 내려 주시어, 여러분이 그 약속 덕분에, 욕망으로 이 세상에 빚어진 멸망에서 벗어나 하느님의 본성에 참여하게 하셨습니다."},"266":{"book_name":"Gn","no_chap":3,"no_verse":24,"cont":"이렇게 사람을 내쫓으신 다음, 에덴동산 동쪽에 커룹들과 번쩍이는 불 칼을 세워, 생명나무에 이르는 길을 지키게 하셨다."},"267":{"book_name":"1Jn","no_chap":4,"no_verse":10,"cont":"그 사랑은 이렇습니다. 우리가 하느님을 사랑한 것이 아니라, 그분께서 우리를 사랑하시어 당신의 아드님을 우리 죄를 위한 속죄 제물로 보내 주신 것입니다."},"268":{"book_name":"1Jn","no_chap":3,"no_verse":2,"cont":"사랑하는 여러분, 이제 우리는 하느님의 자녀입니다. 우리가 어떻게 될지는 아직 드러나지 않았지만, 그분께서 나타나시면 우리도 그분처럼 되리라는 것은 알고 있습니다. 그분을 있는 그대로 뵙게 될 것이기 때문입니다."},"269":{"book_name":"Gn","no_chap":22,"no_verse":2,"cont":"그분께서 말씀하셨다. “너의 아들, 네가 사랑하는 외아들 이사악을 데리고 모리야 땅으로 가거라. 그곳, 내가 너에게 일러 주는 산에서 그를 나에게 번제물로 바쳐라.”"},"270":{"book_name":"Rv","no_chap":21,"no_verse":4,"cont":"그들의 눈에서 모든 눈물을 닦아 주실 것이다. 다시는 죽음이 없고 다시는 슬픔도 울부짖음도 괴로움도 없을 것이다. 이전 것들이 사라져 버렸기 때문이다.”"},"271":{"book_name":"Rv","no_chap":21,"no_verse":1,"cont":"나는 또 새 하늘과 새 땅을 보았습니다. 첫 번째 하늘과 첫 번째 땅은 사라지고 바다도 더 이상 없었습니다."},"272":{"book_name":"Gn","no_chap":12,"no_verse":1,"cont":"주님께서 아브람에게 말씀하셨다. “네 고향과 친족과 아버지의 집을 떠나, 내가 너에게 보여 줄 땅으로 가거라."},"273":{"book_name":"Acts","no_chap":1,"no_verse":8,"cont":"그러나 성령께서 너희에게 내리시면 너희는 힘을 받아, 예루살렘과 온 유다와 사마리아, 그리고 땅끝에 이르기까지 나의 증인이 될 것이다. ”"},"274":{"book_name":"Acts","no_chap":2,"no_verse":42,"cont":"그들은 사도들의 가르침을 받고 친교를 이루며 빵을 떼어 나누고 기도하는 일에 전념하였다."},"275":{"book_name":"Ex","no_chap":19,"no_verse":6,"cont":"그리고 너희는 나에게 사제들의 나라가 되고 거룩한 민족이 될 것이다.’ 이것이 네가 이스라엘인들에게 알려 줄 말이다.”"},"276":{"book_name":"Acts","no_chap":2,"no_verse":24,"cont":"그러나 하느님께서는 그분을 죽음의 고통에서 풀어 다시 살리셨습니다. 그분께서는 죽음에 사로잡혀 계실 수가 없었던 것입니다."},"277":{"book_name":"Acts","no_chap":20,"no_verse":28,"cont":"여러분 자신과 모든 양 떼를 잘 보살피십시오. 성령께서 여러분을 양 떼의 감독으로 세우시어, 하느님의 교회 곧 하느님께서 당신 아드님의 피로 얻으신 교회를 돌보게 하셨습니다."},"278":{"book_name":"Ex","no_chap":12,"no_verse":13,"cont":"너희가 있는 집에 발린 피는 너희를 위한 표지가 될 것이다. 내가 이집트를 칠 때, 그 피를 보고 너희만은 거르고 지나가겠다. 그러면 어떤 재앙도 너희를 멸망시키지 않을 것이다."},"279":{"book_name":"Mk","no_chap":14,"no_verse":22,"cont":"그들이 음식을 먹고 있을 때에 예수님께서 빵을 들고 찬미를 드리신 다음, 그것을 떼어 제자들에게 주시며 말씀하셨다. “받아라. 이는 내 몸이다.”"},"280":{"book_name":"Mk","no_chap":12,"no_verse":30,"cont":"그러므로 너는 마음을 다하고 목숨을 다하고 정신을 다하고 힘을 다하여 주 너의 하느님을 사랑해야 한다. ’"},"281":{"book_name":"Dt","no_chap":8,"no_verse":3,"cont":"그분께서는 너희를 낮추시고 굶주리게 하신 다음, 너희도 모르고 너희 조상들도 몰랐던 만나를 먹게 해 주셨다. 그것은 사람이 빵만으로 살지 않고, 주님의 입에서 나오는 모든 말씀으로 산다는 것을 너희가 알게 하시려는 것이었다."},"282":{"book_name":"Mk","no_chap":1,"no_verse":15,"cont":"이렇게 말씀하셨다. “때가 차서 하느님의 나라가 가까이 왔다. 회개하고 복음을 믿어라.”"},"283":{"book_name":"Lk","no_chap":22,"no_verse":20,"cont":"또 만찬을 드신 뒤에 같은 방식으로 잔을 들어 말씀하셨다. “이 잔은 너희를 위하여 흘리는 내 피로 맺는 새 계약이다. ”"},"284":{"book_name":"2Sm","no_chap":7,"no_verse":12,"cont":"너의 날수가 다 차서 조상들과 함께 잠들게 될 때, 네 몸에서 나와 네 뒤를 이을 후손을 내가 일으켜 세우고, 그의 나라를 튼튼하게 하겠다."},"285":{"book_name":"Lk","no_chap":1,"no_verse":42,"cont":"큰 소리로 외쳤다. “당신은 여인들 가운데에서 가장 복되시며 당신 태중의 아기도 복되십니다."},"286":{"book_name":"Lk","no_chap":4,"no_verse":18,"cont":"“주님께서 나에게 기름을 부어 주시니 주님의 영이 내 위에 내리셨다. 주님께서 나를 보내시어 가난한 이들에게 기쁜 소식을 전하고 잡혀간 이들에게 해방을 선포하며 눈먼 이들을 다시 보게 하고 억압받는 이들을 해방시켜 내보내며"},"287":{"book_name":"Jb","no_chap":19,"no_verse":25,"cont":"그러나 나는 알고 있다네, 나의 구원자께서 살아 계심을. 그분께서는 마침내 먼지 위에서 일어서시리라."},"288":{"book_name":"Lk","no_chap":2,"no_verse":52,"cont":"예수님은 지혜와 키가 자랐고 하느님과 사람들의 총애도 더하여 갔다."},"289":{"book_name":"Lk","no_chap":24,"no_verse":46,"cont":"이어서 그들에게 이르셨다. “성경에 기록된 대로, 그리스도는 고난을 겪고 사흘 만에 죽은 이들 가운데에서 다시 살아나야 한다."},"290":{"book_name":"Ps","no_chap":139,"no_verse":7,"cont":"당신 얼을 피해 어디로 가겠습니까? 당신 얼굴 피해 어디로 달아나겠습니까?"},"291":{"book_name":"Lk","no_chap":24,"no_verse":44,"cont":"그리고 그들에게 이르셨다. “내가 전에 너희와 함께 있을 때에 말한 것처럼, 나에 관하여 모세의 율법과 예언서와 시편에 기록된 모든 것이 다 이루어져야 한다.”"},"292":{"book_name":"1Thes","no_chap":4,"no_verse":16,"cont":"명령의 외침과 대천사의 목소리와 하느님의 나팔 소리가 울리면, 주님께서 친히 하늘에서 내려오실 것입니다. 그러면 먼저 그리스도 안에서 죽은 이들이 다시 살아나고,"},"293":{"book_name":"Ps","no_chap":110,"no_verse":4,"cont":"주님께서 맹세하시고 뉘우치지 않으시리이다. “너는 멜키체덱과 같이 영원한 사제다.”"},"294":{"book_name":"2Thes","no_chap":2,"no_verse":15,"cont":"그러므로 이제 형제 여러분, 굳건히 서서 우리의 말이나 편지로 배운 전통을 굳게 지키십시오."},"295":{"book_name":"Ps","no_chap":46,"no_verse":11,"cont":"“너희는 멈추고 내가 하느님임을 알아라. 나는 민족들 위에 드높이 있노라, 세상 위에 드높이 있노라!”"},"296":{"book_name":"Prv","no_chap":1,"no_verse":7,"cont":"주님을 경외함은 지식의 근원이다. 그러나 미련한 자들은 지혜와 교훈을 업신여긴다."},"297":{"book_name":"Lk","no_chap":17,"no_verse":21,"cont":"또 ‘보라, 여기에 있다.’, 또는 ‘저기에 있다.’ 하고 사람들이 말하지도 않을 것이다. 보라, 하느님의 나라는 너희 가운데에 있다. ”"},"298":{"book_name":"Mt","no_chap":12,"no_verse":28,"cont":"그러나 내가 하느님의 영으로 마귀들을 쫓아내는 것이면, 하느님의 나라가 이미 너희에게 와 있는 것이다."},"299":{"book_name":"Is","no_chap":53,"no_verse":3,"cont":"사람들에게 멸시받고 배척당한 그는 고통의 사람, 병고에 익숙한 이였다. 남들이 그를 보고 얼굴을 가릴 만큼 그는 멸시만 받았으며 우리도 그를 대수롭지 않게 여겼다."},"300":{"book_name":"Mt","no_chap":11,"no_verse":28,"cont":"“고생하며 무거운 짐을 진 너희는 모두 나에게 오너라. 내가 너희에게 안식을 주겠다."},"301":{"book_name":"Mt","no_chap":24,"no_verse":36,"cont":"“그러나 그 날과 그 시간은 아무도 모른다. 하늘의 천사들도 아들도 모르고 오로지 아버지만 아신다."},"302":{"book_name":"Jer","no_chap":31,"no_verse":34,"cont":"그때에는 더 이상 아무도 자기 이웃에게, 아무도 자기 형제에게 “주님을 알아라.” 하고 가르치지 않을 것이다. 그들이 낮은 사람부터 높은 사람까지 모두 나를 알게 될 것이기 때문이다. 주님의 말씀이다. 나는 그들의 허물을 용서하고, 그들의 죄를 더 이상 기억하지 않겠다."},"303":{"book_name":"Mt","no_chap":19,"no_verse":6,"cont":"따라서 그들은 이제 둘이 아니라 한 몸이다. 그러므로 하느님께서 맺어 주신 것을 사람이 갈라놓아서는 안 된다.”"},"304":{"book_name":"Dn","no_chap":7,"no_verse":14,"cont":"그에게 통치권과 영광과 나라가 주어져 모든 민족들과 나라들, 언어가 다른 모든 사람들이 그를 섬기게 되었다. 그의 통치는 영원한 통치로서 사라지지 않고 그의 나라는 멸망하지 않는다.”"},"305":{"book_name":"Mt","no_chap":18,"no_verse":18,"cont":"내가 진실로 너희에게 말한다. 너희가 무엇이든지 땅에서 매면 하늘에서도 매일 것이고, 너희가 무엇이든지 땅에서 풀면 하늘에서도 풀릴 것이다. ”"},"306":{"book_name":"Jn","no_chap":5,"no_verse":24,"cont":"내가 진실로 진실로 너희에게 말한다. 내 말을 듣고 나를 보내신 분을 믿는 이는 영생을 얻고 심판을 받지 않는다. 그는 이미 죽음에서 생명으로 건너갔다."},"307":{"book_name":"Ez","no_chap":36,"no_verse":27,"cont":"나는 또 너희 안에 내 영을 넣어 주어, 너희가 나의 규정들을 따르고 나의 법규들을 준수하여 지키게 하겠다."},"308":{"book_name":"Jn","no_chap":19,"no_verse":30,"cont":"예수님께서는 신 포도주를 드신 다음에 말씀하셨다. “다 이루어졌다.” 이어서 고개를 숙이시며 숨을 거두셨다."},"309":{"book_name":"Jn","no_chap":20,"no_verse":23,"cont":"너희가 누구의 죄든지 용서해 주면 그가 용서를 받을 것이고, 그대로 두면 그대로 남아 있을 것이다.”"},"310":{"book_name":"Mi","no_chap":5,"no_verse":1,"cont":"그러나 너 에프라타의 베들레헴아 너는 유다 부족들 가운데에서 보잘것없지만 나를 위하여 이스라엘을 다스릴 이가 너에게서 나오리라. 그의 뿌리는 옛날로, 아득한 시절로 거슬러 올라간다."},"311":{"book_name":"Jn","no_chap":3,"no_verse":8,"cont":"바람은 불고 싶은 데로 분다. 너는 그 소리를 들어도 어디에서 와 어디로 가는지 모른다. 영에서 태어난 이도 다 이와 같다. ”"},"312":{"book_name":"Zec","no_chap":9,"no_verse":9,"cont":"딸 시온아, 한껏 기뻐하여라. 딸 예루살렘아, 환성을 올려라. 보라, 너의 임금님이 너에게 오신다. 그분은 의로우시며 승리하시는 분이시다. 그분은 겸손하시어 나귀를, 어린 나귀를 타고 오신다."},"313":{"book_name":"Jn","no_chap":10,"no_verse":11,"cont":"나는 착한 목자다. 착한 목자는 양들을 위하여 자기 목숨을 내놓는다."},"314":{"book_name":"Jn","no_chap":15,"no_verse":13,"cont":"친구들을 위하여 목숨을 내놓는 것보다 더 큰 사랑은 없다."},"315":{"book_name":"Hos","no_chap":11,"no_verse":1,"cont":"이스라엘이 아이였을 때에 나는 그를 사랑하여 나의 그 아들을 이집트에서 불러내었다."},"316":{"book_name":"Rom","no_chap":8,"no_verse":38,"cont":"나는 확신합니다. 죽음도, 삶도, 천사도, 권세도, 현재의 것도, 미래의 것도, 권능도,"},"317":{"book_name":"Rom","no_chap":11,"no_verse":33,"cont":"오! 하느님의 풍요와 지혜와 지식은 정녕 깊습니다. 그분의 판단은 얼마나 헤아리기 어렵고 그분의 길은 얼마나 알아내기 어렵습니까?"},"318":{"book_name":"Mal","no_chap":1,"no_verse":11,"cont":"그러나 해 뜨는 곳에서 해 지는 곳까지, 내 이름은 민족들 가운데에서 드높다. 내 이름이 민족들 가운데에서 드높기에, 곳곳에서 내 이름에 향과 정결한 제물이 바쳐진다. ─ 만군의 주님께서 말씀하신다. ─"},"319":{"book_name":"Rom","no_chap":10,"no_verse":17,"cont":"그러므로 믿음은 들음에서 오고 들음은 그리스도의 말씀으로 이루어집니다."},"320":{"book_name":"Mal","no_chap":3,"no_verse":1,"cont":"보라, 내가 나의 사자를 보내니 그가 내 앞에서 길을 닦으리라. 너희가 찾던 주님, 그가 홀연히 자기 성전으로 오리라. 너희가 좋아하는 계약의 사자 보라, 그가 온다. ─ 만군의 주님께서 말씀하신다. ─"},"321":{"book_name":"Rom","no_chap":5,"no_verse":10,"cont":"우리가 하느님의 원수였을 때에 그분 아드님의 죽음으로 그분과 화해하게 되었다면, 화해가 이루어진 지금 그 아드님의 생명으로 구원을 받게 되리라는 것은 더욱 분명합니다."},"322":{"book_name":"Rom","no_chap":8,"no_verse":22,"cont":"우리는 모든 피조물이 지금까지 다 함께 탄식하며 진통을 겪고 있음을 알고 있습니다."},"323":{"book_name":"Is","no_chap":28,"no_verse":16,"cont":"그러므로 주 하느님께서 이렇게 말씀하신다. “보라, 내가 시온에 돌을 놓는다. 품질이 입증된 돌 튼튼한 기초로 쓰일 값진 모퉁잇돌이다. 믿는 이는 물러서지 않는다."},"324":{"book_name":"1Cor","no_chap":15,"no_verse":28,"cont":"그러나 아드님께서도 모든 것이 당신께 굴복할 때에는, 당신께 모든 것을 굴복시켜 주신 분께 굴복하실 것입니다. 그리하여 하느님께서는 모든 것 안에서 모든 것이 되실 것입니다."},"325":{"book_name":"1Cor","no_chap":15,"no_verse":26,"cont":"마지막으로 파멸되어야 하는 원수는 죽음입니다."},"326":{"book_name":"Is","no_chap":6,"no_verse":8,"cont":"그때에 나는 이렇게 말씀하시는 주님의 소리를 들었다. “내가 누구를 보낼까? 누가 우리를 위하여 가리오?” “제가 있지 않습니까? 저를 보내십시오.” 하고 내가 아뢰었더니"},"327":{"book_name":"1Cor","no_chap":15,"no_verse":45,"cont":"성경에도 이렇게 기록되어 있습니다. “첫 인간 아담이 생명체가 되었다.” 마지막 아담은 생명을 주는 영이 되셨습니다."},"328":{"book_name":"Is","no_chap":49,"no_verse":6,"cont":"그분께서 말씀하신다. “네가 나의 종이 되어 야곱의 지파들을 다시 일으키고 이스라엘의 생존자들을 돌아오게 하는 것만으로는 충분하지 않다. 나의 구원이 땅끝까지 다다르도록 나는 너를 민족들의 빛으로 세운다.”"},"329":{"book_name":"1Cor","no_chap":11,"no_verse":26,"cont":"사실 주님께서 오실 때까지, 여러분은 이 빵을 먹고 이 잔을 마실 적마다 주님의 죽음을 전하는 것입니다."},"330":{"book_name":"1Cor","no_chap":3,"no_verse":11,"cont":"아무도 이미 놓인 기초 외에 다른 기초를 놓을 수 없기 때문입니다. 그 기초는 예수 그리스도이십니다."},"331":{"book_name":"Is","no_chap":11,"no_verse":2,"cont":"그 위에 주님의 영이 머무르리니 지혜와 슬기의 영 경륜과 용맹의 영 지식의 영과 주님을 경외함이다."},"332":{"book_name":"2Cor","no_chap":3,"no_verse":18,"cont":"우리는 모두 너울을 벗은 얼굴로 주님의 영광을 거울로 보듯 어렴풋이 바라보면서, 더욱더 영광스럽게 그분과 같은 모습으로 바뀌어 갑니다. 이는 영이신 주님께서 이루시는 일입니다."},"333":{"book_name":"2Cor","no_chap":5,"no_verse":10,"cont":"우리 모두 그리스도의 심판대 앞에 나서야 합니다. 그래서 저마다 좋은 것이든 나쁜 것이든, 이 몸으로 한 일에 따라 갚음을 받게 됩니다."},"334":{"book_name":"Is","no_chap":40,"no_verse":8,"cont":"풀은 마르고 꽃은 시들지만 우리 하느님의 말씀은 영원히 서 있으리라. ”"},"335":{"book_name":"2Cor","no_chap":8,"no_verse":9,"cont":"여러분은 우리 주 예수 그리스도의 은총을 알고 있습니다. 그분께서는 부유하시면서도 여러분을 위하여 가난하게 되시어, 여러분이 그 가난으로 부유하게 되도록 하셨습니다."},"336":{"book_name":"Jl","no_chap":3,"no_verse":1,"cont":"그런 다음에 나는 모든 사람에게 내 영을 부어 주리라. 그리하여 너희 아들딸들은 예언을 하고 노인들은 꿈을 꾸며 젊은이들은 환시를 보리라."},"337":{"book_name":"Gal","no_chap":5,"no_verse":22,"cont":"그러나 성령의 열매는 사랑, 기쁨, 평화, 인내, 호의, 선의, 성실,"},"338":{"book_name":"Gal","no_chap":5,"no_verse":1,"cont":"그리스도께서는 우리를 자유롭게 하시려고 해방시켜 주셨습니다. 그러니 굳건히 서서 다시는 종살이의 멍에를 메지 마십시오."},"339":{"book_name":"Hb","no_chap":2,"no_verse":4,"cont":"보라, 뻔뻔스러운 자를. 그의 정신은 바르지 않다. 그러나 의인은 성실함으로 산다."},"340":{"book_name":"Eph","no_chap":2,"no_verse":14,"cont":"그리스도는 우리의 평화이십니다. 그분께서는 당신의 몸으로 유다인과 이민족을 하나로 만드시고 이 둘을 가르는 장벽인 적개심을 허무셨습니다."},"341":{"book_name":"Eph","no_chap":5,"no_verse":25,"cont":"남편 여러분, 그리스도께서 교회를 사랑하시고 교회를 위하여 당신 자신을 바치신 것처럼, 아내를 사랑하십시오."},"342":{"book_name":"Hos","no_chap":6,"no_verse":6,"cont":"정녕 내가 바라는 것은 희생 제물이 아니라 신의다. 번제물이 아니라 하느님을 아는 예지다."},"343":{"book_name":"Eph","no_chap":2,"no_verse":20,"cont":"여러분은 사도들과 예언자들의 기초 위에 세워진 건물이고, 그리스도 예수님께서는 바로 모퉁잇돌이십니다."},"344":{"book_name":"Ps","no_chap":22,"no_verse":17,"cont":"개들이 저를 에워싸고 악당의 무리가 저를 둘러싸 제 손과 발을 묶었습니다."},"345":{"book_name":"Eph","no_chap":1,"no_verse":7,"cont":"우리는 그리스도 안에서, 그리스도의 피를 통하여 속량을, 곧 죄의 용서를 받았습니다. 이는 하느님의 그 풍성한 은총에 따라 이루어진 것입니다."},"346":{"book_name":"Phil","no_chap":1,"no_verse":21,"cont":"사실 나에게는 삶이 곧 그리스도이며 죽는 것이 이득입니다."},"347":{"book_name":"Ps","no_chap":14,"no_verse":1,"cont":"(13) [지휘자에게. 다윗] 어리석은 자 마음속으로 ‘하느님은 없다.’ 말하네. 모두 타락하여 악행을 일삼고 착한 일 하는 이가 없구나."},"348":{"book_name":"Col","no_chap":3,"no_verse":1,"cont":"그러므로 여러분은 그리스도와 함께 다시 살아났으니, 저 위에 있는 것을 추구하십시오. 거기에는 그리스도께서 하느님의 오른쪽에 앉아 계십니다."},"349":{"book_name":"Col","no_chap":3,"no_verse":11,"cont":"여기에는 그리스인도 유다인도, 할례 받은 이도 할례 받지 않은 이도, 야만인도, 스키티아인도, 종도, 자유인도 없습니다. 그리스도만이 모든 것이며 모든 것 안에 계십니다."},"350":{"book_name":"Ps","no_chap":24,"no_verse":1,"cont":"(23) [시편. 다윗] 주님 것이라네, 세상과 그 안에 가득 찬 것들 누리와 그 안에 사는 것들."},"351":{"book_name":"1Thes","no_chap":4,"no_verse":17,"cont":"그다음으로, 그때까지 남아 있게 될 우리 산 이들이 그들과 함께 구름 속으로 들려 올라가 공중에서 주님을 맞이할 것입니다. 이렇게 하여 우리는 늘 주님과 함께 있을 것입니다."},"352":{"book_name":"Dn","no_chap":12,"no_verse":2,"cont":"또 땅 먼지 속에 잠든 사람들 가운데에서 많은 이가 깨어나 어떤 이들은 영원한 생명을 얻고 어떤 이들은 수치를, 영원한 치욕을 받으리라."},"353":{"book_name":"1Thes","no_chap":5,"no_verse":23,"cont":"평화의 하느님께서 친히 여러분을 완전히 거룩하게 해 주시기를 빕니다. 또 우리 주 예수 그리스도께서 재림하실 때까지 여러분의 영과 혼과 몸을 온전하고 흠 없이 지켜 주시기를 빕니다."},"354":{"book_name":"2Thes","no_chap":2,"no_verse":3,"cont":"누가 무슨 수를 쓰든 여러분은 속아 넘어가지 마십시오. 먼저 배교하는 사태가 벌어지고 무법자가 나타나야 합니다. 멸망하게 되어 있는 그자는"},"355":{"book_name":"Ez","no_chap":18,"no_verse":20,"cont":"죄지은 자만 죽는다. 아들은 아버지의 죗값을 짊어지지 않고, 아버지는 아들의 죗값을 짊어지지 않는다. 의인의 의로움은 그 자신에게만 돌아가고, 악인의 죄악도 그 자신에게만 돌아간다."},"356":{"book_name":"1Tm","no_chap":3,"no_verse":15,"cont":"내가 늦어지게 될 경우, 그대가 하느님의 집에서 어떻게 처신해야 하는지 알게 하려는 것입니다. 이 집은 살아 계신 하느님의 교회로서, 진리의 기둥이며 기초입니다."},"357":{"book_name":"2Tm","no_chap":3,"no_verse":15,"cont":"또한 어려서부터 성경을 잘 알고 있습니다. 성경은 그리스도 예수님에 대한 믿음을 통하여 구원을 얻는 지혜를 그대에게 줄 수 있습니다."},"358":{"book_name":"Jer","no_chap":17,"no_verse":9,"cont":"사람의 마음은 만물보다 더 교활하여 치유될 가망이 없으니 누가 그 마음을 알리오?"},"359":{"book_name":"2Tm","no_chap":2,"no_verse":13,"cont":"우리는 성실하지 못해도 그분께서는 언제나 성실하시니 그러한 당신 자신을 부정하실 수 없기 때문입니다."},"360":{"book_name":"Jer","no_chap":23,"no_verse":5,"cont":"보라, 그날이 온다! 주님의 말씀이다. 내가 다윗을 위하여 의로운 싹을 돋아나게 하리라. 그 싹은 임금이 되어 다스리고 슬기롭게 일을 처리하며 세상에 공정과 정의를 이루리라."},"361":{"book_name":"Ti","no_chap":2,"no_verse":11,"cont":"과연 모든 사람에게 구원을 가져다주는 하느님의 은총이 나타났습니다."},"362":{"book_name":"Ti","no_chap":2,"no_verse":13,"cont":"복된 희망이 이루어지기를, 우리의 위대하신 하느님이시며 구원자이신 예수 그리스도의 영광이 나타나기를 기다리는 우리를 그렇게 살도록 해 줍니다."},"363":{"book_name":"Wis","no_chap":11,"no_verse":24,"cont":"당신께서는 존재하는 모든 것을 사랑하시며 당신께서 만드신 것을 하나도 혐오하지 않으십니다. 당신께서 지어 내신 것을 싫어하실 리가 없기 때문입니다."},"364":{"book_name":"Heb","no_chap":7,"no_verse":25,"cont":"따라서 그분께서는 당신을 통하여 하느님께 나아가는 사람들을 언제나 구원하실 수 있습니다. 그분께서는 늘 살아 계시어 그들을 위하여 빌어 주십니다."},"365":{"book_name":"Heb","no_chap":9,"no_verse":27,"cont":"사람은 단 한 번 죽게 마련이고 그 뒤에 심판이 이어지듯이,"},"366":{"book_name":"Wis","no_chap":2,"no_verse":24,"cont":"그러나 악마의 시기로 세상에 죽음이 들어와 죽음에 속한 자들은 그것을 맛보게 된다."},"367":{"book_name":"Heb","no_chap":11,"no_verse":6,"cont":"믿음이 없이는 하느님 마음에 들 수 없습니다. 하느님께 나아가는 사람은 그분께서 계시다는 것과 그분께서 당신을 찾는 이들에게 상을 주신다는 것을 믿어야 합니다."},"368":{"book_name":"2Mc","no_chap":12,"no_verse":45,"cont":"그러나 경건하게 잠든 이들에게는 훌륭한 상이 마련되어 있다고 내다보았으니, 참으로 거룩하고 경건한 생각이었다. 그러므로 그가 죽은 이들을 위하여 속죄를 한 것은 그들이 죄에서 벗어나게 하려는 것이었다."},"369":{"book_name":"Jas","no_chap":5,"no_verse":14,"cont":"여러분 가운데에 앓는 사람이 있습니까? 그런 사람은 교회의 원로들을 부르십시오. 원로들은 그를 위하여 기도하고, 주님의 이름으로 그에게 기름을 바르십시오."},"370":{"book_name":"Jas","no_chap":1,"no_verse":17,"cont":"온갖 좋은 선물과 모든 완전한 은사는 위에서 옵니다. 빛의 아버지에게서 내려오는 것입니다. 그분께는 변화도 없고 변동에 따른 그림자도 없습니다."},"371":{"book_name":"2Mc","no_chap":7,"no_verse":28,"cont":"얘야, 너에게 당부한다. 하늘과 땅을 바라보고 그 안에 있는 모든 것을 살펴보아라. 그리고 하느님께서, 이미 있는 것에서 그것들을 만들지 않으셨음을 깨달아라. 사람들이 생겨난 것도 마찬가지다."},"372":{"book_name":"1Pt","no_chap":3,"no_verse":21,"cont":"이제는 그것이 가리키는 본형인 세례가 여러분을 구원합니다. 세례는 몸의 때를 씻어 내는 일이 아니라, 예수 그리스도의 부활에 힘입어 하느님께 바른 양심을 청하는 일입니다."},"373":{"book_name":"1Pt","no_chap":2,"no_verse":5,"cont":"여러분도 살아 있는 돌로서 영적 집을 짓는 데에 쓰이도록 하십시오. 그리하여 하느님 마음에 드는 영적 제물을 예수 그리스도를 통하여 바치는 거룩한 사제단이 되십시오."},"374":{"book_name":"Gn","no_chap":14,"no_verse":18,"cont":"살렘 임금 멜키체덱도 빵과 포도주를 가지고 나왔다. 그는 지극히 높으신 하느님의 사제였다."},"375":{"book_name":"1Pt","no_chap":3,"no_verse":18,"cont":"사실 그리스도께서도 죄 때문에 단 한 번 고난을 겪으셨습니다. 여러분을 하느님께 이끌어 주시려고, 의로우신 분께서 불의한 자들을 위하여 고난을 겪으신 것입니다. 그러나 육으로는 살해되셨지만 영으로는 다시 생명을 받으셨습니다."},"376":{"book_name":"Ex","no_chap":20,"no_verse":7,"cont":"주 너의 하느님의 이름을 부당하게 불러서는 안 된다. 주님은 자기 이름을 부당하게 부르는 자를 벌하지 않은 채 내버려두지 않는다."},"377":{"book_name":"2Pt","no_chap":1,"no_verse":21,"cont":"예언은 결코 인간의 뜻에서 나온 것이 아니라, 사람들이 성령에 이끌려 하느님에게서 받아 전한 것입니다."},"378":{"book_name":"1Jn","no_chap":1,"no_verse":9,"cont":"우리가 우리 죄를 고백하면, 그분은 성실하시고 의로우신 분이시므로 우리의 죄를 용서하시고 우리를 모든 불의에서 깨끗하게 해 주십니다."},"379":{"book_name":"Lv","no_chap":17,"no_verse":11,"cont":"생물의 생명이 그 피에 있기 때문이다. 나는 너희 자신을 위하여 속죄 예식을 거행할 때에 그것을 제단 위에서 쓰라고 너희에게 주었다. 피가 그 생명으로 속죄하기 때문이다."},"380":{"book_name":"1Jn","no_chap":2,"no_verse":2,"cont":"그분은 우리 죄를 위한 속죄 제물이십니다. 우리 죄만이 아니라 온 세상의 죄를 위한 속죄 제물이십니다."},"381":{"book_name":"1Jn","no_chap":3,"no_verse":8,"cont":"죄를 저지르는 자는 악마에게 속한 사람입니다. 악마는 처음부터 죄를 지었기 때문입니다. 그래서 악마가 한 일을 없애 버리시려고 하느님의 아드님께서 나타나셨던 것입니다."},"382":{"book_name":"Nm","no_chap":21,"no_verse":9,"cont":"그리하여 모세는 구리 뱀을 만들어 그것을 기둥 위에 달아 놓았다. 뱀이 사람을 물었을 때, 그 사람이 구리 뱀을 쳐다보면 살아났다."},"383":{"book_name":"Jude","no_chap":1,"no_verse":3,"cont":"사랑하는 여러분, 우리의 공동 구원에 관하여 여러분에게 편지를 쓰려고 여러모로 애쓰던 참에, 성도들에게 단 한 번 전해진 믿음을 위하여 싸우도록 여러분에게 권고하는 편지를 써야 할 필요가 생겼습니다."},"384":{"book_name":"Nm","no_chap":24,"no_verse":17,"cont":"나는 한 모습을 본다. 그러나 지금은 아니다. 나는 그를 바라본다. 그러나 가깝지는 않다. 야곱에게서 별 하나가 솟고 이스라엘에게서 왕홀이 일어난다. 그는 모압의 관자놀이를, 셋의 모든 자손의 정수리를 부수리라."},"385":{"book_name":"Rv","no_chap":21,"no_verse":3,"cont":"그때에 나는 어좌에서 울려오는 큰 목소리를 들었습니다. “보라, 이제 하느님의 거처는 사람들 가운데에 있다. 하느님께서 사람들과 함께 거처하시고 그들은 하느님의 백성이 될 것이다. 하느님 친히 그들의 하느님으로서 그들과 함께 계시고"},"386":{"book_name":"Rv","no_chap":1,"no_verse":8,"cont":"지금도 계시고 전에도 계셨으며 또 앞으로 오실 전능하신 주 하느님께서, “나는 알파요 오메가다.” 하고 말씀하십니다."},"387":{"book_name":"Dt","no_chap":21,"no_verse":23,"cont":"그 주검을 밤새도록 나무에 매달아 두어서는 안 된다. 반드시 그날로 묻어야 한다. 나무에 매달린 사람은 하느님의 저주를 받은 자이기 때문이다. 너희는 주 너희 하느님께서 너희에게 상속 재산으로 주시는 땅을 부정하게 만들어서는 안 된다.”"},"388":{"book_name":"Rv","no_chap":22,"no_verse":13,"cont":"나는 알파이며 오메가이고 처음이며 마지막이고 시작이며 마침이다."},"389":{"book_name":"Acts","no_chap":2,"no_verse":17,"cont":"‘하느님께서 말씀하신다. 마지막 날에 나는 모든 사람에게 내 영을 부어 주리라. 그리하여 너희 아들딸들은 예언을 하고 너희 젊은이들은 환시를 보며 너희 노인들은 꿈을 꾸리라."},"390":{"book_name":"Dt","no_chap":32,"no_verse":4,"cont":"바위이신 그분의 일은 완전하고 그분의 모든 길은 올바르다. 진실하시고 불의가 없으신 하느님 의로우시고 올곧으신 분이시다."},"391":{"book_name":"Acts","no_chap":4,"no_verse":32,"cont":"신자들의 공동체는 한마음 한뜻이 되어, 아무도 자기 소유를 자기 것이라 하지 않고 모든 것을 공동으로 소유하였다."},"392":{"book_name":"2Sm","no_chap":7,"no_verse":14,"cont":"나는 그의 아버지가 되고 그는 나의 아들이 될 것이다. 그가 죄를 지으면 사람의 매와 인간의 채찍으로 그를 징벌하겠다."},"393":{"book_name":"Acts","no_chap":5,"no_verse":29,"cont":"그러자 베드로와 사도들이 대답하였다. “사람에게 순종하는 것보다 하느님께 순종하는 것이 더욱 마땅합니다."},"394":{"book_name":"Lk","no_chap":1,"no_verse":46,"cont":"그러자 마리아가 말하였다. “내 영혼이 주님을 찬송하고"},"395":{"book_name":"2Sm","no_chap":7,"no_verse":16,"cont":"너의 집안과 나라가 네 앞에서 영원히 굳건해지고, 네 왕좌가 영원히 튼튼하게 될 것이다.’”"},"396":{"book_name":"Lk","no_chap":1,"no_verse":48,"cont":"그분께서 당신 종의 비천함을 굽어보셨기 때문입니다. 이제부터 과연 모든 세대가 나를 행복하다 하리니"},"397":{"book_name":"Lk","no_chap":10,"no_verse":27,"cont":"그가 “‘네 마음을 다하고 네 목숨을 다하고 네 힘을 다하고 네 정신을 다하여 주 너의 하느님을 사랑하고’ ‘네 이웃을 너 자신처럼 사랑해야 한다.’ 하였습니다.” 하고 대답하자,"},"398":{"book_name":"Jb","no_chap":38,"no_verse":4,"cont":"내가 땅을 세울 때 너는 어디 있었느냐? 네가 그렇게 잘 알거든 말해 보아라."},"399":{"book_name":"Lk","no_chap":23,"no_verse":34,"cont":"그때에 예수님께서 말씀하셨다. “아버지, 저들을 용서해 주십시오. 저들은 자기들이 무슨 일을 하는지 모릅니다.” 그들은 제비를 뽑아 그분의 겉옷을 나누어 가졌다."},"400":{"book_name":"Prv","no_chap":8,"no_verse":30,"cont":"나는 그분 곁에서 사랑받는 아이였다. 나는 날마다 그분께 즐거움이었고 언제나 그분 앞에서 뛰놀았다."},"401":{"book_name":"Lk","no_chap":23,"no_verse":43,"cont":"그러자 예수님께서 그에게 이르셨다. “내가 진실로 너에게 말한다. 너는 오늘 나와 함께 낙원에 있을 것이다. ”"},"402":{"book_name":"Mk","no_chap":16,"no_verse":16,"cont":"믿고 세례를 받는 이는 구원을 받고 믿지 않는 자는 단죄를 받을 것이다."},"403":{"book_name":"Eccl","no_chap":3,"no_verse":11,"cont":"그분께서는 모든 것을 제때에 아름답도록 만드셨다. 또한 그들 마음속에 시간 의식도 심어 주셨다. 그러나 하느님께서 시작에서 종말까지 하시는 일을 인간은 깨닫지 못한다."},"404":{"book_name":"Mk","no_chap":15,"no_verse":34,"cont":"오후 세 시에 예수님께서 큰 소리로, “엘로이 엘로이 레마 사박타니?” 하고 부르짖으셨다. 이는 번역하면, ‘저의 하느님, 저의 하느님, 어찌하여 저를 버리셨습니까?’라는 뜻이다."},"405":{"book_name":"Lk","no_chap":23,"no_verse":46,"cont":"그리고 예수님께서 큰 소리로 외치셨다. “아버지, ‘제 영을 아버지 손에 맡깁니다.’” 이 말씀을 하시고 숨을 거두셨다."},"406":{"book_name":"Gn","no_chap":4,"no_verse":9,"cont":"주님께서 카인에게 물으셨다. “네 아우 아벨은 어디 있느냐?” 그가 대답하였다. “모릅니다. 제가 아우를 지키는 사람입니까?”"},"407":{"book_name":"Lk","no_chap":11,"no_verse":2,"cont":"예수님께서 그들에게 이르셨다. “너희는 기도할 때 이렇게 하여라. ‘아버지 아버지의 이름을 거룩히 드러내시며 아버지의 나라가 오게 하소서."},"408":{"book_name":"Ex","no_chap":20,"no_verse":12,"cont":"아버지와 어머니를 공경하여라. 그러면 너는 주 너의 하느님이 너에게 주는 땅에서 오래 살 것이다."},"409":{"book_name":"Lk","no_chap":2,"no_verse":11,"cont":"오늘 너희를 위하여 다윗 고을에서 구원자가 태어나셨으니, 주 그리스도이시다."},"410":{"book_name":"Ex","no_chap":20,"no_verse":13,"cont":"살인해서는 안 된다."},"411":{"book_name":"Jn","no_chap":3,"no_verse":14,"cont":"모세가 광야에서 뱀을 들어 올린 것처럼, 사람의 아들도 들어 올려져야 한다."},"412":{"book_name":"Dt","no_chap":7,"no_verse":9,"cont":"그러므로 너희는 주 너희 하느님께서 참하느님이시며, 당신을 사랑하고 당신의 계명을 지키는 이들에게는, 천대에 이르기까지 계약과 자애를 지키시는 진실하신 하느님이심을 알아야 한다."},"413":{"book_name":"Jn","no_chap":12,"no_verse":32,"cont":"나는 땅에서 들어 올려지면 모든 사람을 나에게 이끌어 들일 것이다.”"},"414":{"book_name":"Am","no_chap":5,"no_verse":24,"cont":"다만 공정을 물처럼 흐르게 하고 정의를 강물처럼 흐르게 하여라."},"415":{"book_name":"Jn","no_chap":1,"no_verse":9,"cont":"모든 사람을 비추는 참빛이 세상에 왔다."},"416":{"book_name":"Mi","no_chap":6,"no_verse":8,"cont":"사람아, 무엇이 착한 일이고 주님께서 너에게 요구하시는 것이 무엇인지 그분께서 너에게 이미 말씀하셨다. 공정을 실천하고 신의를 사랑하며 겸손하게 네 하느님과 함께 걷는 것이 아니냐?"},"417":{"book_name":"Jn","no_chap":21,"no_verse":17,"cont":"예수님께서 세 번째로 베드로에게 물으셨다. “요한의 아들 시몬아, 너는 나를 사랑하느냐?” 베드로는 예수님께서 세 번이나 “나를 사랑하느냐?” 하고 물으시므로 슬퍼하며 대답하였다. “주님, 주님께서는 모든 것을 아십니다. 제가 주님을 사랑하는 줄을 주님께서는 알고 계십니다.” 그러자 예수님께서 베드로에게 말씀하셨다. “내 양들을 돌보아라."},"418":{"book_name":"Zec","no_chap":12,"no_verse":10,"cont":"나는 다윗 집안과 예루살렘 주민들 위에 은총과 자비를 구하는 영을 부어 주겠다. 그리하여 그들은 나를, 곧 자기들이 찌른 이를 바라보며, 외아들을 잃고 곡하듯이 그를 위하여 곡하고, 맏아들을 잃고 슬피 울듯이 그를 위하여 슬피 울 것이다."},"419":{"book_name":"Acts","no_chap":1,"no_verse":11,"cont":"이렇게 말하였다. “갈릴래아 사람들아, 왜 하늘을 쳐다보며 서 있느냐? 너희를 떠나 승천하신 저 예수님께서는, 너희가 보는 앞에서 하늘로 올라가신 모습 그대로 다시 오실 것이다. ”"},"420":{"book_name":"Mal","no_chap":3,"no_verse":6,"cont":"나 주님은 변하지 않는다. 그러니 야곱의 자손들아, 너희는 아직 끝나지 않았다."},"421":{"book_name":"Mt","no_chap":25,"no_verse":46,"cont":"이렇게 하여 그들은 영원한 벌을 받는 곳으로 가고 의인들은 영원한 생명을 누리는 곳으로 갈 것이다. ”"},"422":{"book_name":"Ps","no_chap":95,"no_verse":7,"cont":"그분은 우리의 하느님 우리는 그분 목장의 백성 그분 손수 이끄시는 양 떼로세. 아, 오늘 너희가 그분의 소리에 귀를 기울인다면!"},"423":{"book_name":"Mt","no_chap":10,"no_verse":28,"cont":"육신은 죽여도 영혼은 죽이지 못하는 자들을 두려워하지 마라. 오히려 영혼도 육신도 지옥에서 멸망시키실 수 있는 분을 두려워하여라."},"424":{"book_name":"Ps","no_chap":32,"no_verse":1,"cont":"(31) [다윗. 마스킬] 행복하여라, 죄를 용서받고 잘못이 덮인 이!"},"425":{"book_name":"Mt","no_chap":7,"no_verse":21,"cont":"“나에게 ‘주님, 주님!’ 한다고 모두 하늘 나라에 들어가는 것이 아니다. 하늘에 계신 내 아버지의 뜻을 실행하는 이라야 들어간다."},"426":{"book_name":"Ps","no_chap":40,"no_verse":7,"cont":"당신께서는 희생과 제물을 기꺼워하지 않으시고 오히려 저의 귀를 열어 주셨습니다. 번제물과 속죄 제물을 당신께서는 바라지 않으셨습니다."},"427":{"book_name":"Mt","no_chap":6,"no_verse":11,"cont":"오늘 저희에게 일용할 양식을 주시고"},"428":{"book_name":"Ps","no_chap":45,"no_verse":7,"cont":"오, 하느님 같으신 분! 당신의 왕좌는 영원무궁하며 당신의 왕홀은 공정의 홀입니다."},"429":{"book_name":"Mk","no_chap":2,"no_verse":27,"cont":"이어서 그들에게 말씀하셨다. “안식일이 사람을 위하여 생긴 것이지, 사람이 안식일을 위하여 생긴 것은 아니다."},"430":{"book_name":"Ps","no_chap":82,"no_verse":6,"cont":"“내가 이르건대 너희는 신이며 모두 지극히 높으신 분의 아들이다."},"431":{"book_name":"Rom","no_chap":9,"no_verse":15,"cont":"하느님께서는 모세에게 말씀하셨습니다. “나는 내가 자비를 베풀려는 이에게 자비를 베풀고 동정을 베풀려는 이에게 동정을 베푼다.”"},"432":{"book_name":"Is","no_chap":52,"no_verse":7,"cont":"얼마나 아름다운가, 산 위에 서서 기쁜 소식을 전하는 이의 저 발! 평화를 선포하고 기쁜 소식을 전하며 구원을 선포하는구나. “너의 하느님은 임금님이시다.” 하고 시온에게 말하는구나."},"433":{"book_name":"Rom","no_chap":9,"no_verse":21,"cont":"또는, 옹기장이가 진흙을 가지고 한 덩이는 귀한 데 쓰는 그릇으로, 한 덩이는 천한 데 쓰는 그릇으로 만들 권한이 없습니까?"},"434":{"book_name":"Is","no_chap":55,"no_verse":11,"cont":"이처럼 내 입에서 나가는 나의 말도 나에게 헛되이 돌아오지 않고 반드시 내가 뜻하는 바를 이루며 내가 내린 사명을 완수하고야 만다."},"435":{"book_name":"Rom","no_chap":11,"no_verse":36,"cont":"과연 만물이 그분에게서 나와, 그분을 통하여 그분을 향하여 나아갑니다. 그분께 영원토록 영광이 있기를 빕니다. 아멘."},"436":{"book_name":"Is","no_chap":64,"no_verse":6,"cont":"당신 이름 부르며 경배드리는 자 없고 당신을 붙잡으려고 움직이는 자도 없습니다. 당신께서 저희를 외면하시고 저희 죄악의 손에 내버리셨기 때문입니다."},"437":{"book_name":"1Cor","no_chap":2,"no_verse":9,"cont":"그러나 성경에 기록된 그대로 되었습니다. “어떠한 눈도 본 적이 없고 어떠한 귀도 들은 적이 없으며 사람의 마음에도 떠오른 적이 없는 것들을 하느님께서는 당신을 사랑하는 이들을 위하여 마련해 두셨다.”"},"438":{"book_name":"Is","no_chap":40,"no_verse":28,"cont":"너는 알지 않느냐? 너는 듣지 않았느냐? 주님은 영원하신 하느님 땅끝까지 창조하신 분이시다. 그분께서는 피곤한 줄도 지칠 줄도 모르시고 그분의 슬기는 헤아릴 길이 없다."},"439":{"book_name":"1Cor","no_chap":12,"no_verse":12,"cont":"몸은 하나이지만 많은 지체를 가지고 있고 몸의 지체는 많지만 모두 한 몸인 것처럼, 그리스도께서도 그러하십니다."},"440":{"book_name":"Jer","no_chap":1,"no_verse":5,"cont":"“모태에서 너를 빚기 전에 나는 너를 알았다. 태중에서 나오기 전에 내가 너를 성별하였다. 민족들의 예언자로 내가 너를 세웠다. ”"},"441":{"book_name":"1Cor","no_chap":10,"no_verse":17,"cont":"빵이 하나이므로 우리는 여럿일지라도 한 몸입니다. 우리 모두 한 빵을 함께 나누기 때문입니다."},"442":{"book_name":"Ez","no_chap":37,"no_verse":14,"cont":"내가 너희 안에 내 영을 넣어 주어 너희를 살린 다음, 너희 땅으로 데려다 놓겠다. 그제야 너희는, 나 주님은 말하고 그대로 실천한다는 사실을 알게 될 것이다. 주님의 말이다.’”"},"443":{"book_name":"1Cor","no_chap":15,"no_verse":55,"cont":"죽음아, 너의 승리가 어디 있느냐? 죽음아, 너의 독침이 어디 있느냐?”"},"444":{"book_name":"Dn","no_chap":9,"no_verse":24,"cont":"너의 백성과 너의 거룩한 도성에 정해진 일흔 주간이 지나야 악행이 그치고 죄가 끝나며 속죄가 이루어지리라. 또한 영원한 정의가 펼쳐지고 환시와 예언이 확증되며 가장 거룩한 곳에 기름이 부어지리라."},"445":{"book_name":"2Cor","no_chap":3,"no_verse":6,"cont":"하느님께서 우리에게 새 계약의 일꾼이 되는 자격을 주셨습니다. 이 계약은 문자가 아니라 성령으로 된 것입니다. 문자는 사람을 죽이고 성령은 사람을 살립니다."},"446":{"book_name":"Prv","no_chap":3,"no_verse":5,"cont":"네 마음을 다하여 주님을 신뢰하고 너의 예지에는 의지하지 마라."},"447":{"book_name":"2Cor","no_chap":12,"no_verse":9,"cont":"그러나 주님께서는, “너는 내 은총을 넉넉히 받았다. 나의 힘은 약한 데에서 완전히 드러난다. ” 하고 말씀하셨습니다. 그렇기 때문에 나는 그리스도의 힘이 나에게 머무를 수 있도록 더없이 기쁘게 나의 약점을 자랑하렵니다."},"448":{"book_name":"Prv","no_chap":3,"no_verse":34,"cont":"그분께서는 빈정대는 자들에게 빈정대시지만 가련한 이들에게는 호의를 베푸신다."},"449":{"book_name":"Gal","no_chap":6,"no_verse":2,"cont":"서로 남의 짐을 져 주십시오. 그러면 그리스도의 율법을 완수하게 될 것입니다."},"450":{"book_name":"Prv","no_chap":9,"no_verse":10,"cont":"지혜의 시작은 주님을 경외함이며 거룩하신 분을 아는 것이 곧 예지다."},"451":{"book_name":"Eph","no_chap":4,"no_verse":13,"cont":"그리하여 우리가 모두 하느님의 아드님에 대한 믿음과 지식에서 일치를 이루고 성숙한 사람이 되며 그리스도의 충만한 경지에 다다르게 됩니다."},"452":{"book_name":"Eccl","no_chap":1,"no_verse":2,"cont":"허무로다, 허무! 코헬렛이 말한다. 허무로다, 허무! 모든 것이 허무로다!"},"453":{"book_name":"Eph","no_chap":6,"no_verse":12,"cont":"우리의 전투 상대는 인간이 아니라, 권세와 권력들과 이 어두운 세계의 지배자들과 하늘에 있는 악령들입니다."},"454":{"book_name":"Sng","no_chap":8,"no_verse":6,"cont":"인장처럼 나를 당신의 가슴에, 인장처럼 나를 당신의 팔에 지니셔요. 사랑은 죽음처럼 강하고 정열은 저승처럼 억센 것. 그 열기는 불의 열기 더할 나위 없이 격렬한 불길이랍니다."},"455":{"book_name":"Col","no_chap":3,"no_verse":3,"cont":"여러분은 이미 죽었고, 여러분의 생명은 그리스도와 함께 하느님 안에 숨겨져 있기 때문입니다."},"456":{"book_name":"Jb","no_chap":1,"no_verse":21,"cont":"말하였다. “알몸으로 어머니 배에서 나온 이 몸 알몸으로 그리 돌아가리라. 주님께서 주셨다가 주님께서 가져가시니 주님의 이름은 찬미받으소서.”"},"457":{"book_name":"Heb","no_chap":9,"no_verse":22,"cont":"율법에 따르면 거의 모든 것이 피로 깨끗해지고, 피를 쏟지 않고서는 죄의 용서가 이루어지지 않습니다."},"458":{"book_name":"Jb","no_chap":42,"no_verse":5,"cont":"당신에 대하여 귀로만 들어 왔던 이 몸, 이제는 제 눈이 당신을 뵈었습니다."},"459":{"book_name":"Heb","no_chap":12,"no_verse":2,"cont":"그러면서 우리 믿음의 영도자이시며 완성자이신 예수님을 바라봅시다. 그분께서는 당신 앞에 놓인 기쁨을 내다보시면서, 부끄러움도 아랑곳하지 않으시고 십자가를 견디어 내시어, 하느님의 어좌 오른쪽에 앉으셨습니다."},"460":{"book_name":"Jos","no_chap":24,"no_verse":15,"cont":"만일 주님을 섬기는 것이 너희 눈에 거슬리면, 너희 조상들이 강 건너편에서 섬기던 신들이든, 아니면 너희가 살고 있는 이 땅 아모리족의 신들이든, 누구를 섬길 것인지 오늘 선택하여라. 나와 내 집안은 주님을 섬기겠다.”"},"461":{"book_name":"1Tm","no_chap":6,"no_verse":16,"cont":"홀로 불사불멸하시며 다가갈 수 없는 빛 속에 사시는 분 어떠한 인간도 뵌 일이 없고 뵐 수도 없는 분이십니다. 그분께 영예와 영원한 권능이 있기를 빕니다. 아멘."},"462":{"book_name":"1Sm","no_chap":15,"no_verse":22,"cont":"그러자 사무엘이 말하였다. “주님의 말씀을 듣는 것보다 번제물이나 희생 제물 바치는 것을 주님께서 더 좋아하실 것 같습니까? 진정 말씀을 듣는 것이 제사드리는 것보다 낫고 말씀을 명심하는 것이 숫양의 굳기름보다 낫습니다."},"463":{"book_name":"2Tm","no_chap":4,"no_verse":7,"cont":"나는 훌륭히 싸웠고 달릴 길을 다 달렸으며 믿음을 지켰습니다."},"464":{"book_name":"1Sm","no_chap":16,"no_verse":7,"cont":"그러나 주님께서는 사무엘에게 말씀하셨다. “겉모습이나 키 큰 것만 보아서는 안 된다. 나는 이미 그를 배척하였다. 나는 사람들처럼 보지 않는다. 사람들은 눈에 들어오는 대로 보지만 주님은 마음을 본다.”"},"465":{"book_name":"Jas","no_chap":1,"no_verse":13,"cont":"유혹을 받을 때에 “나는 하느님께 유혹을 받고 있다.” 하고 말해서는 안 됩니다. 하느님께서는 악의 유혹을 받으실 분도 아니시고, 또 아무도 유혹하지 않으십니다."},"466":{"book_name":"1Kgs","no_chap":8,"no_verse":27,"cont":"그러나 어찌 하느님께서 땅 위에 계시겠습니까? 저 하늘, 하늘 위의 하늘도 당신을 모시지 못할 터인데, 제가 지은 이 집이야 오죽하겠습니까?"},"467":{"book_name":"Jas","no_chap":5,"no_verse":16,"cont":"그러므로 서로 죄를 고백하고 서로 남을 위하여 기도하십시오. 그러면 여러분의 병이 낫게 될 것입니다. 의인의 간절한 기도는 큰 힘을 냅니다."},"468":{"book_name":"Nm","no_chap":23,"no_verse":19,"cont":"하느님은 사람이 아니시어 거짓말하지 않으시고 인간이 아니시어 생각을 바꾸지 않으신다. 그러니 말씀만 하시고 실천하지 않으실 리 있으랴? 이야기만 하시고 실행하지 않으실 리 있으랴?"},"469":{"book_name":"1Pt","no_chap":3,"no_verse":15,"cont":"다만 여러분의 마음속에 그리스도를 주님으로 거룩히 모시십시오. 여러분이 지닌 희망에 관하여 누가 물어도 대답할 수 있도록 언제나 준비해 두십시오."},"470":{"book_name":"Dt","no_chap":18,"no_verse":18,"cont":"나는 그들을 위하여 그들의 동족 가운데에서 너와 같은 예언자 하나를 일으켜, 나의 말을 그의 입에 담아 줄 것이다. 그러면 그는 내가 그에게 명령하는 모든 것을 그들에게 일러 줄 것이다."},"471":{"book_name":"1Pt","no_chap":1,"no_verse":3,"cont":"우리 주 예수 그리스도의 아버지 하느님께서 찬미받으시기를 빕니다. 하느님께서는 당신의 크신 자비로 우리를 새로 태어나게 하시어, 죽은 이들 가운데에서 다시 살아나신 예수 그리스도의 부활로 우리에게 생생한 희망을 주셨고,"},"472":{"book_name":"Dt","no_chap":4,"no_verse":39,"cont":"그러므로 너희는 오늘, 주님께서 위로는 하늘에서, 아래로는 땅에서 하느님이시며, 다른 하느님이 없음을 분명히 알고 너희 마음에 새겨 두어라."},"473":{"book_name":"1Jn","no_chap":1,"no_verse":5,"cont":"우리가 그분에게서 듣고 이제 여러분에게 전하는 말씀은 이것입니다. 곧 하느님은 빛이시며 그분께는 어둠이 전혀 없다는 것입니다."},"474":{"book_name":"Lv","no_chap":11,"no_verse":44,"cont":"나는 주 너희 하느님이다. 내가 거룩하니 너희도 자신을 거룩하게 하여 거룩한 사람이 되어야 한다. 무엇이든 땅에서 우글거리며 기어다니는 것으로 너희 자신을 부정하게 해서는 안 된다."},"475":{"book_name":"1Jn","no_chap":1,"no_verse":1,"cont":"처음부터 있어 온 것 우리가 들은 것 우리 눈으로 본 것 우리가 살펴보고 우리 손으로 만져 본 것, 이 생명의 말씀에 관하여 말하고자 합니다."},"476":{"book_name":"Gn","no_chap":32,"no_verse":28,"cont":"그가 야곱에게 “네 이름이 무엇이냐?” 하고 묻자, “야곱입니다.” 하고 대답하였다."},"477":{"book_name":"1Thes","no_chap":5,"no_verse":17,"cont":"끊임없이 기도하십시오."},"478":{"book_name":"Gn","no_chap":49,"no_verse":10,"cont":"유다에게 조공을 바치고 민족들이 그에게 순종할 때까지 왕홀이 유다에게서, 지휘봉이 그의 다리 사이에서 떠나지 않으리라."},"479":{"book_name":"1Thes","no_chap":5,"no_verse":19,"cont":"성령의 불을 끄지 마십시오."},"480":{"book_name":"Gn","no_chap":50,"no_verse":20,"cont":"형님들은 나에게 악을 꾸몄지만, 하느님께서는 그것을 선으로 바꾸셨습니다. 그것은 오늘 그분께서 이루신 것처럼, 큰 백성을 살리시려는 것이었습니다."},"481":{"book_name":"Lk","no_chap":11,"no_verse":13,"cont":"너희가 악해도 자녀들에게는 좋은 것을 줄 줄 알거든, 하늘에 계신 아버지께서야 당신께 청하는 이들에게 성령을 얼마나 더 잘 주시겠느냐?”"},"482":{"book_name":"Ex","no_chap":24,"no_verse":8,"cont":"모세는 피를 가져다 백성에게 뿌리고 말하였다. “이는 주님께서 이 모든 말씀대로 너희와 맺으신 계약의 피다.”"},"483":{"book_name":"Lk","no_chap":24,"no_verse":31,"cont":"그러자 그들의 눈이 열려 예수님을 알아보았다. 그러나 그분께서는 그들에게서 사라지셨다."},"484":{"book_name":"Ex","no_chap":4,"no_verse":22,"cont":"그러면 너는 ‘주님께서 이렇게 말씀하십니다.’ 하고, 파라오에게 말하여라. ‘이스라엘은 나의 맏아들이다."},"485":{"book_name":"Acts","no_chap":10,"no_verse":34,"cont":"베드로가 입을 열어 말하였다. “나는 이제 참으로 깨달았습니다. 하느님께서는 사람을 차별하지 않으시고,"},"486":{"book_name":"Ex","no_chap":19,"no_verse":5,"cont":"이제 너희가 내 말을 듣고 내 계약을 지키면, 너희는 모든 민족들 가운데에서 나의 소유가 될 것이다. 온 세상이 나의 것이다."},"487":{"book_name":"Rv","no_chap":3,"no_verse":20,"cont":"보라, 내가 문 앞에 서서 문을 두드리고 있다. 누구든지 내 목소리를 듣고 문을 열면, 나는 그의 집에 들어가 그와 함께 먹고 그 사람도 나와 함께 먹을 것이다."},"488":{"book_name":"Wis","no_chap":3,"no_verse":1,"cont":"의인들의 영혼은 하느님의 손안에 있어 어떠한 고통도 겪지 않을 것이다."},"489":{"book_name":"Rv","no_chap":5,"no_verse":9,"cont":"그들이 새 노래를 불렀습니다. “주님께서는 두루마리를 받아 봉인을 뜯기에 합당하십니다. 주님께서 살해되시고 또 주님의 피로 모든 종족과 언어와 백성과 민족 가운데에서 사람들을 속량하시어 하느님께 바치셨기 때문입니다."},"490":{"book_name":"Wis","no_chap":7,"no_verse":26,"cont":"지혜는 영원한 빛의 광채이고 하느님께서 하시는 활동의 티 없는 거울이며 하느님 선하심의 모상이다."},"491":{"book_name":"Rv","no_chap":12,"no_verse":1,"cont":"그리고 하늘에 큰 표징이 나타났습니다. 태양을 입고 발밑에 달을 두고 머리에 열두 개 별로 된 관을 쓴 여인이 나타난 것입니다."},"492":{"book_name":"Wis","no_chap":13,"no_verse":5,"cont":"피조물의 웅대함과 아름다움으로 미루어 보아 그 창조자를 알 수 있다."},"493":{"book_name":"Rv","no_chap":12,"no_verse":9,"cont":"그리하여 그 큰 용, 그 옛날의 뱀, 악마라고도 하고 사탄이라고도 하는 자, 온 세계를 속이던 그자가 떨어졌습니다. 그가 땅으로 떨어졌습니다. 그의 부하들도 그와 함께 떨어졌습니다."},"494":{"book_name":"Sir","no_chap":15,"no_verse":14,"cont":"한처음에 인간을 만드신 분은 그분이시다. 그분께서는 인간을 제 의지의 손에 내맡기셨다."},"495":{"book_name":"Jude","no_chap":1,"no_verse":9,"cont":"그러나 미카엘 대천사도 모세의 주검을 놓고 악마와 다투며 논쟁할 때, 감히 모독적인 판결을 내놓지 않고 “주님께서 너를 꾸짖으시기를 바란다.” 하고 말하였을 뿐입니다."},"496":{"book_name":"1Jn","no_chap":4,"no_verse":19,"cont":"우리가 사랑하는 것은 그분께서 먼저 우리를 사랑하셨기 때문입니다."},"497":{"book_name":"1Pt","no_chap":4,"no_verse":8,"cont":"무엇보다도 먼저 서로 한결같이 사랑하십시오. 사랑은 많은 죄를 덮어 줍니다."},"498":{"book_name":"2Pt","no_chap":3,"no_verse":9,"cont":"어떤 이들은 미루신다고 생각하지만 주님께서는 약속을 미루지 않으십니다. 오히려 여러분을 위하여 참고 기다리시는 것입니다. 아무도 멸망하지 않고 모두 회개하기를 바라시기 때문입니다."},"499":{"book_name":"Rv","no_chap":13,"no_verse":8,"cont":"세상 창조 이래 땅의 주민들 가운데에서, 살해된 어린양의 생명의 책에 이름이 기록되지 않은 자들은 모두 그에게 경배할 것입니다."},"500":{"book_name":"Rv","no_chap":22,"no_verse":20,"cont":"이 일들을 증언하시는 분께서 말씀하십니다. “그렇다, 내가 곧 간다.” 아멘. 오십시오, 주 예수님!"}};
+
+    // 가톨릭 성경 약어 -> 한글 책명 변환표
+    const bookNameMap = {
+        'Gn': '창세기', 'Ex': '탈출기', 'Lv': '레위기', 'Nm': '민수기', 'Dt': '신명기',
+        'Jos': '여호수아기', 'Jgs': '판관기', 'Ru': '룻기', '1Sm': '사무엘기 상권', '2Sm': '사무엘기 하권',
+        '1Kgs': '열왕기 상권', '2Kgs': '열왕기 하권', '1Chr': '역대기 상권', '2Chr': '역대기 하권',
+        'Ezr': '에즈라기', 'Neh': '느헤미야기', 'Tb': '토빗기', 'Jdt': '유딧기', 'Est': '에스테르기',
+        '1Mc': '마카베오기 상권', '2Mc': '마카베오기 하권', 'Jb': '욥기', 'Ps': '시편', 'Prv': '잠언',
+        'Eccl': '코헬렛', 'Sng': '아가', 'Wis': '지혜서', 'Sir': '집회서', 'Is': '이사야서',
+        'Jer': '예레미야서', 'Lam': '애가', 'Bar': '바룩서', 'Ez': '에제키엘서', 'Dn': '다니엘서',
+        'Hos': '호세아서', 'Jl': '요엘서', 'Am': '아모스서', 'Ob': '오바드야서', 'Jon': '요나서',
+        'Mi': '미카서', 'Na': '나훔서', 'Hb': '하바쿡서', 'Zep': '스바니야서', 'Hg': '하까이서',
+        'Zec': '즈카르야서', 'Mal': '말라키서',
+        'Mt': '마태오 복음서', 'Mk': '마르코 복음서', 'Lk': '루카 복음서', 'Jn': '요한 복음서',
+        'Acts': '사도행전', 'Rom': '로마서', '1Cor': '코린토 1서', '2Cor': '코린토 2서',
+        'Gal': '갈라티아서', 'Eph': '에페소서', 'Phil': '필리피서', 'Col': '콜로새서',
+        '1Thes': '테살로니카 1서', '2Thes': '테살로니카 2서', '1Tm': '티모테오 1서', '2Tm': '티모테오 2서',
+        'Ti': '티토서', 'Phlm': '필레몬서', 'Heb': '히브리서', 'Jas': '야고보서',
+        '1Pt': '베드로 1서', '2Pt': '베드로 2서', '1Jn': '요한 1서', '2Jn': '요한 2서', '3Jn': '요한 3서',
+        'Jude': '유다서', 'Rv': '요한 묵시록'
+    };
+
+    const TOTAL_QUESTIONS = 20;
+    let allVerses = [];
+    let quizList = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let isAnswered = false;
+
+    // 책명 장:절 포맷 문자열 반환
+    function formatCitation(verseObj) {
+        const korName = bookNameMap[verseObj.book_name] || verseObj.book_name;
+        return `${korName} ${verseObj.no_chap}:${verseObj.no_verse}`;
+    }
+
+    // 화면 전환
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 홈으로 이동
+    function goHome() {
+        showScreen('home-screen');
+    }
+
+    // 새 퀴즈 시작
+    function startQuiz() {
+        allVerses = Object.values(versesTop500);
+        if (allVerses.length === 0) {
+            alert('성경 구절 데이터가 없습니다.');
+            return;
+        }
+
+        // 1. 중복을 허용하여 랜덤으로 20개 추출
+        quizList = [];
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+            const randIdx = Math.floor(Math.random() * allVerses.length);
+            quizList.push(allVerses[randIdx]);
+        }
+
+        currentIndex = 0;
+        correctCount = 0;
+        showScreen('quiz-screen');
+        renderQuestion();
+    }
+
+    // 현재 문제 렌더링
+    function renderQuestion() {
+        isAnswered = false;
+        const currentVerse = quizList[currentIndex];
+        const correctCitation = formatCitation(currentVerse);
+
+        // 상단 진행도 및 점수 표시
+        document.getElementById('progress-text').textContent = `문제 ${currentIndex + 1} / ${TOTAL_QUESTIONS}`;
+        document.getElementById('current-score-text').textContent = `맞힌 개수: ${correctCount}개`;
+
+        // 구절 내용 표시
+        document.getElementById('verse-content').textContent = currentVerse.cont;
+
+        // 피드백 및 다음 버튼 초기화
+        const feedbackEl = document.getElementById('feedback-message');
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'feedback-area';
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'none';
+        nextBtn.textContent = (currentIndex === TOTAL_QUESTIONS - 1) ? '결과 확인하기 ➔' : '다음 문제로 넘어가기 ➔';
+
+        // 2. 4개의 보기 생성 (정답 1개 + 중복되지 않는 오답 3개)
+        const choicesSet = new Set([correctCitation]);
+
+        // 전체 데이터에서 서로 다른 보기 추출 시도
+        let safetyCounter = 0;
+        while (choicesSet.size < 4 && safetyCounter < 500) {
+            const randVerse = allVerses[Math.floor(Math.random() * allVerses.length)];
+            choicesSet.add(formatCitation(randVerse));
+            safetyCounter++;
+        }
+
+        // 만약 테스트 데이터가 4개 미만이라 보기가 4개 안 채워졌을 경우 가상 보기 추가
+        let dummyChap = 1;
+        while (choicesSet.size < 4) {
+            choicesSet.add(`시편 ${dummyChap}:${dummyChap * 2}`);
+            dummyChap++;
+        }
+
+        // 보기 섞기 (Fisher-Yates Shuffle)
+        const choices = Array.from(choicesSet);
+        for (let i = choices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+
+        // 보기 버튼 렌더링
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        choices.forEach(choiceText => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = choiceText;
+            btn.onclick = () => handleAnswer(btn, choiceText, correctCitation);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    // 3. 버튼 클릭 시 정답/오답 판정
+    function handleAnswer(selectedBtn, selectedText, correctText) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        const feedbackEl = document.getElementById('feedback-message');
+
+        allBtns.forEach(btn => {
+            btn.disabled = true;
+            if (btn.textContent === correctText) {
+                btn.classList.add('correct');
+            }
+        });
+
+        if (selectedText === correctText) {
+            correctCount++;
+            document.getElementById('current-score-text').textContent = `맞힌 개수: ${correctCount}개`;
+            feedbackEl.textContent = '⭕ 정답입니다! 참 잘하셨어요.';
+            feedbackEl.classList.add('feedback-correct');
+        } else {
+            selectedBtn.classList.add('wrong');
+            feedbackEl.textContent = `❌ 아쉽습니다. 정답은 [${correctText}] 입니다.`;
+            feedbackEl.classList.add('feedback-wrong');
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    // 다음 문제 또는 결과 화면으로 이동
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < TOTAL_QUESTIONS) {
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    // 4 & 5. 결과 표시 화면
+    function showResult() {
+        const finalScore = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+        document.getElementById('final-score').textContent = finalScore;
+        document.getElementById('result-summary').textContent =
+            `총 ${TOTAL_QUESTIONS}문제 중 ${correctCount}문제를 맞히셨습니다.`;
+        showScreen('result-screen');
+    }
+</script>
+
+</body>
+</html>
